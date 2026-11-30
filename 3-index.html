@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشروعات ALMOHANDIS SYSTEMS</title>
+<style>
+  :root{
+    --ink:#16283c; --ink-soft:#41546a; --gold:#c9a227; --gold-lt:#e8c766;
+    --bg:#fbf7ef; --surface:#ffffff; --line:#e6dcc6; --ok:#1e7a4c;
+    --shadow:0 18px 40px rgba(22,40,60,.12);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Arabic","Segoe UI",system-ui,sans-serif;line-height:1.7;font-size:18px}
+  h1,h2,h3{font-family:"Noto Kufi Arabic","Noto Sans Arabic",system-ui,sans-serif;line-height:1.35;margin:0}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+  .bar{border-bottom:1px solid var(--line);background:#fff}
+  .bar .wrap{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.5px;font-size:15px}
+  .brand .a{display:inline-flex;width:26px;height:26px;border-radius:8px;background:var(--gold-lt);color:#16283c;align-items:center;justify-content:center;font-weight:900}
+  .lang button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .lang button.on{background:var(--gold-lt);border-color:var(--gold-lt);font-weight:900}
+  header.hero{padding:52px 0 20px}
+  .kicker{display:inline-block;font-size:13px;font-weight:800;color:var(--gold);letter-spacing:.4px;margin-bottom:10px}
+  h1{font-size:42px;letter-spacing:-.5px}
+  .lede{font-size:19px;color:var(--ink-soft);max-width:760px;margin:14px 0 0}
+  section{padding:34px 0 10px}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:22px}
+  a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow);transition:transform .18s}
+  a.card:hover{transform:translateY(-3px)}
+  a.card h3{font-size:21px;margin-bottom:6px}
+  a.card p{margin:0;color:var(--ink-soft);font-size:15.5px}
+  a.card .go{display:inline-block;margin-top:12px;font-weight:900;color:var(--gold);font-size:15px}
+  footer{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 34px;font-size:14px;color:var(--ink-soft)}
+  footer .sig{font-weight:900;color:var(--ink);letter-spacing:.6px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}h1{font-size:31px}.lede{font-size:17px}}
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="brand"><span class="a">A</span><span>ALMOHANDIS SYSTEMS</span></div>
+    <div class="lang">
+      <button id="btn-ar" class="on" onclick="setLang('ar')">عربي</button>
+      <button id="btn-en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker" data-i18n="kicker">مشروعات من ALMOHANDIS SYSTEMS</span>
+    <h1 data-i18n="title">كل مشروع شغال، بصفحة تشرحه</h1>
+    <p class="lede" data-i18n="lede">سبع صفحات، كل واحدة بتشرح مشروع شغال: إيه اللي بيعمله، الشاشات الحقيقية بتاعته، وإيه اللي شغال فعلًا. كل لينك بيفتح النسخة التجريبية للمعاينة من النظام الشغال.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="sig">ALMOHANDIS SYSTEMS</div>
+    <div data-i18n="foot">مواقع · متاجر إلكترونية · تطبيقات · أنظمة إدارة</div>
+  </div>
+</footer>
+
+<script>
+const PAGES = [
+  {slug:'luster', url:'luster.html', ar:{t:'متجر LUSTER', d:'متجر إلكتروني كامل لمنتجات النظافة، بيستقبل طلبات حقيقية من عملاء، وصاحبه بيدير المنتجات والأسعار من تليفونه.'}, en:{t:'LUSTER Store', d:'A complete online store for cleaning products, taking real customer orders, with the owner running products and prices from his phone.'}},
+  {slug:'almohandis-app', url:'almohandis-app.html', ar:{t:'تطبيق ALMOHANDIS SYSTEMS', d:'تطبيق الشركة: خدمات مسعّرة، تكوين مشروع بتكلفة تقديرية، وإرسال الطلب على واتساب.'}, en:{t:'ALMOHANDIS SYSTEMS App', d:'The company app: priced services, a project builder with an estimate, and the request sent on WhatsApp.'}},
+  {slug:'company-site', url:'company-site.html', ar:{t:'موقع الشركة', d:'١٢ خدمة رقمية، معرض لكل مشروع شغال، ولوحة مالك بتنشر وترجع عن آخر نشر.'}, en:{t:'Company Website', d:'12 digital services, a gallery of every live project, and an owner panel that publishes and rolls back.'}},
+  {slug:'reaya', url:'reaya.html', ar:{t:'رعاية طبية', d:'شبكة خصم طبي: دليل جهات، حاسبة توفير، وبطاقة عائلية رقمية بكود QR.'}, en:{t:'Reaya Medical', d:'A medical discount network: provider directory, savings calculator, and a digital family card with a QR code.'}},
+  {slug:'crash-os', url:'crash-os.html', ar:{t:'منظومة منيو المهندس الشاملة', d:'منظومة إدارة مطاعم كاملة: منيو، كاشير، شاشة مطبخ، تتبع، ولوحة مانجر عام.'}, en:{t:'Almohandis Restaurant OS', d:'A full restaurant system: menu, cashier, kitchen screen, tracking, and a general manager panel.'}},
+  {slug:'crash-menu', url:'crash-menu.html', ar:{t:'CRASH OS — منيو سحابي', d:'منيو سحابي بثلاث طرق طلب، تتبع لحظي، كاشير وشاشة مطبخ.'}, en:{t:'CRASH OS — Cloud Menu', d:'A cloud menu with three order types, live tracking, a cashier and a kitchen screen.'}},
+  {slug:'mohandis-menu', url:'mohandis-menu.html', ar:{t:'منظومة منيو وكاشير المهندس', d:'منيو وكاشير في منظومة واحدة: تقسيم حساب، تقفيل وردية، أربع تصاميم.'}, en:{t:'Almohandis Menu & Cashier', d:'Menu and cashier in one system: split bill, shift close, four display themes.'}},
+];
+const T = {
+  ar:{kicker:'مشروعات من ALMOHANDIS SYSTEMS', title:'كل مشروع شغال، بصفحة تشرحه', lede:'سبع صفحات، كل واحدة بتشرح مشروع شغال: إيه اللي بيعمله، الشاشات الحقيقية بتاعته، وإيه اللي شغال فعلًا. كل لينك بيفتح النسخة التجريبية للمعاينة من النظام الشغال.', go:'افتح الصفحة ↗', foot:'مواقع · متاجر إلكترونية · تطبيقات · أنظمة إدارة', doc:'مشروعات ALMOHANDIS SYSTEMS'},
+  en:{kicker:'Projects by ALMOHANDIS SYSTEMS', title:'Every project is live, with a page that explains it', lede:'Seven pages, each explaining a live project: what it does, its real screens, and what actually works. Each link opens the live trial copy of the working system.', go:'Open the page ↗', foot:'Websites · E-commerce · Apps · Management systems', doc:'ALMOHANDIS SYSTEMS Projects'}
+};
+let lang='ar';
+function render(){
+  const g=document.getElementById('grid');
+  g.innerHTML=PAGES.map(p=>'<a class="card" href="'+p.url+'"><h3>'+p[lang].t+'</h3><p>'+p[lang].d+'</p><span class="go">'+T[lang].go+'</span></a>').join('');
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const k=el.getAttribute('data-i18n'); if(T[lang][k]) el.textContent=T[lang][k];});
+  document.title=T[lang].doc;
+}
+function setLang(l){
+  lang=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir = l==='ar' ? 'rtl' : 'ltr';
+  document.getElementById('btn-ar').classList.toggle('on', l==='ar');
+  document.getElementById('btn-en').classList.toggle('on', l==='en');
+  render();
+}
+render();
+</script>
+</body>
+</html>
