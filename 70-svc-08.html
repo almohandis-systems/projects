@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="A menu that updates in a second">منيو بيتحدّث في ثانية</h1>
   <p class="lede" data-en="An interactive QR menu: the customer orders from the table.">منيو رقمي تفاعلي بالـQR — العميل يطلب من على الطاولة.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="27-svc-video-08.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="4-svc-crash-menu-01.png" alt=""></div><div class="shot"><img src="5-svc-crash-menu-02.png" alt=""></div><div class="shot"><img src="6-svc-crash-menu-03.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Product photo preparation | Extra English version">الباقات ومدة التسليم. الإضافات: تصوير/تجهيز صور المنتجات — نسخة إنجليزية إضافية</p><div class="pkgs"><div class="pkg"><h3 data-en="Professional menu design">تصميم منيو احترافي</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 3 days">مدة التسليم: 3 أيام</div><ul><li data-en="A professional restaurant menu, categories and prices, print-ready files">قائمة مطعم احترافية، أقسام وأسعار، ملفات جاهزة للطباعة</li></ul></div><div class="pkg"><h3 data-en="Working digital menu">منيو رقمي شغال</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="QR code">كود QR</li><li data-en="direct ordering">طلب مباشر</li><li data-en="Arabic dashboard, up to 30 products">لوحة تحكم عربية، حتى 30 منتج</li></ul></div><div class="pkg"><h3 data-en="Full bundle">الحزمة كاملة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="Design">التصميم</li><li data-en="the working menu together, training and follow-up">المنيو الشغال مع بعض، تدريب ومتابعة</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Product photo preparation | Extra English version">الباقات ومدة التسليم. الإضافات: تصوير/تجهيز صور المنتجات — نسخة إنجليزية إضافية</p><div class="pkgs"><div class="pkg"><h3 data-en="Professional menu design">تصميم منيو احترافي</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 3 days">مدة التسليم: 3 أيام</div><ul><li data-en="A professional restaurant menu, categories and prices, print-ready files">قائمة مطعم احترافية، أقسام وأسعار، ملفات جاهزة للطباعة</li></ul></div><div class="pkg"><h3 data-en="Working digital menu">منيو رقمي شغال</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="QR code">كود QR</li><li data-en="direct ordering">طلب مباشر</li><li data-en="Arabic dashboard, up to 30 products">لوحة تحكم عربية، حتى 30 منتج</li></ul></div><div class="pkg"><h3 data-en="Full bundle">الحزمة كاملة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="Design">التصميم</li><li data-en="the working menu together, training and follow-up">المنيو الشغال مع بعض، تدريب ومتابعة</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want this service for your project?">عايز الخدمة دي لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 

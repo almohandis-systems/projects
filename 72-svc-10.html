@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="Organised data from the start">بيانات منظمة من الأول</h1>
   <p class="lede" data-en="A clean database and documented API interfaces.">أصمّم قاعدة بيانات نظيفة وأبني واجهات API موثقة.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="29-svc-video-10.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="7-svc-crash-os-01.png" alt=""></div><div class="shot"><img src="9-svc-crash-os-03.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra set of endpoints | Performance tuning of an existing database">الباقات ومدة التسليم. الإضافات: مجموعة Endpoints إضافية — تحسين أداء قاعدة بيانات موجودة</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 6 days">مدة التسليم: 6 أيام</div><ul><li data-en="ERD">ERD</li><li data-en="creation script">سكريبت إنشاء</li><li data-en="up to 10 tables">حتى 10 جداول</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="Up to 25 tables">حتى 25 جدول</li><li data-en="seed data">بيانات تجريبية</li><li data-en="basic documented API">API أساسي موثق</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 15 days">مدة التسليم: 15 يومًا</div><ul><li data-en="Full database">قاعدة كاملة</li><li data-en="full API">API كامل</li><li data-en="Swagger">Swagger</li><li data-en="query tuning">تحسين استعلامات</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra set of endpoints | Performance tuning of an existing database">الباقات ومدة التسليم. الإضافات: مجموعة Endpoints إضافية — تحسين أداء قاعدة بيانات موجودة</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 6 days">مدة التسليم: 6 أيام</div><ul><li data-en="ERD">ERD</li><li data-en="creation script">سكريبت إنشاء</li><li data-en="up to 10 tables">حتى 10 جداول</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="Up to 25 tables">حتى 25 جدول</li><li data-en="seed data">بيانات تجريبية</li><li data-en="basic documented API">API أساسي موثق</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 15 days">مدة التسليم: 15 يومًا</div><ul><li data-en="Full database">قاعدة كاملة</li><li data-en="full API">API كامل</li><li data-en="Swagger">Swagger</li><li data-en="query tuning">تحسين استعلامات</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want this service for your project?">عايز الخدمة دي لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 

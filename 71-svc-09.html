@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="Your customer knows you without your name">عميلك يعرفك من غير اسمك</h1>
   <p class="lede" data-en="A complete visual identity: a logo and an identity guide that appears in all your material.">هوية بصرية متكاملة — شعار ودليل هوية يظهر في كل موادك.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="28-svc-video-09.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="1-svc-company-site-01.png" alt=""></div><div class="shot"><img src="2-svc-company-site-02.png" alt=""></div><div class="shot"><img src="3-svc-company-site-03.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: 5 social posts in the identity | Full profile design (logo + banner + highlights)">الباقات ومدة التسليم. الإضافات: تصميم 5 بوستات سوشيال بالهوية — تصميم بروفايل كامل (لوجو + بانر + هايلايتس)</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="Logo">شعار</li><li data-en="sized versions">نسخ بأحجام</li><li data-en="colour palette">بالِت ألوان</li><li data-en="ready files">ملفات جاهزة</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="PDF identity guide">دليل هوية PDF</li><li data-en="business card">كارت شخصي</li><li data-en="social cover">غلاف سوشيال</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: 14 يومًا</div><ul><li data-en="English version">نسخة إنجليزية</li><li data-en="post templates">قوالب بوستات</li><li data-en="editable source file">ملف مصدر قابل للتعديل</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: 5 social posts in the identity | Full profile design (logo + banner + highlights)">الباقات ومدة التسليم. الإضافات: تصميم 5 بوستات سوشيال بالهوية — تصميم بروفايل كامل (لوجو + بانر + هايلايتس)</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="Logo">شعار</li><li data-en="sized versions">نسخ بأحجام</li><li data-en="colour palette">بالِت ألوان</li><li data-en="ready files">ملفات جاهزة</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: 10 أيام</div><ul><li data-en="PDF identity guide">دليل هوية PDF</li><li data-en="business card">كارت شخصي</li><li data-en="social cover">غلاف سوشيال</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: 14 يومًا</div><ul><li data-en="English version">نسخة إنجليزية</li><li data-en="post templates">قوالب بوستات</li><li data-en="editable source file">ملف مصدر قابل للتعديل</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want this service for your project?">عايز الخدمة دي لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 

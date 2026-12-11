@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="Your website is the first impression">موقعك أول انطباع</h1>
   <p class="lede" data-en="Fast, well built, and correct on phone and laptop. From design and code to a site that actually runs.">موقع سريع، شكله محترم، وبيتفتح مظبوط على الموبايل واللابتوب. من التصميم للكود لحد ما يشتغل.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="20-svc-video-01.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="18-svc-s1-mob-hero.png" alt=""></div><div class="shot"><img src="19-svc-s1-s4.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: extra landing page - full English version.">الباقات ومدة التسليم، والإضافات: صفحة هبوط إضافية — نسخة إنجليزية كاملة.</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">الباقة الأساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: ٧ أيام</div><ul><li data-en="One professional page">صفحة احترافية واحدة</li><li data-en="Contact form">نموذج تواصل</li><li data-en="SEO basics">أساسيات SEO</li></ul></div><div class="pkg"><h3 data-en="Advanced">الباقة المتقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: ١٠ أيام</div><ul><li data-en="Up to 3 pages">حتى ٣ صفحات</li><li data-en="Content dashboard">لوحة إدارة المحتوى</li><li data-en="Domain and hosting link">ربط الدومين والاستضافة</li></ul></div><div class="pkg"><h3 data-en="Pro">الباقة الاحترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: ١٤ يومًا</div><ul><li data-en="Up to 5 pages">حتى ٥ صفحات</li><li data-en="English version">نسخة إنجليزية</li><li data-en="30-day follow-up after delivery">متابعة ٣٠ يومًا بعد التسليم</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: extra landing page - full English version.">الباقات ومدة التسليم، والإضافات: صفحة هبوط إضافية — نسخة إنجليزية كاملة.</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">الباقة الأساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: ٧ أيام</div><ul><li data-en="One professional page">صفحة احترافية واحدة</li><li data-en="Contact form">نموذج تواصل</li><li data-en="SEO basics">أساسيات SEO</li></ul></div><div class="pkg"><h3 data-en="Advanced">الباقة المتقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 10 days">مدة التسليم: ١٠ أيام</div><ul><li data-en="Up to 3 pages">حتى ٣ صفحات</li><li data-en="Content dashboard">لوحة إدارة المحتوى</li><li data-en="Domain and hosting link">ربط الدومين والاستضافة</li></ul></div><div class="pkg"><h3 data-en="Pro">الباقة الاحترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: ١٤ يومًا</div><ul><li data-en="Up to 5 pages">حتى ٥ صفحات</li><li data-en="English version">نسخة إنجليزية</li><li data-en="30-day follow-up after delivery">متابعة ٣٠ يومًا بعد التسليم</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want a site for your project?">عايز موقع لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 

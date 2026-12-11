@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="The repeated steps disappear">الخطوات المتكررة بتختفي</h1>
   <p class="lede" data-en="I connect your tools to each other and remove repeated steps from your day.">أربط أدواتك ببعض وأشيل الخطوات المتكررة من يومك.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="26-svc-video-07.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="13-svc-mohandis-menu-01.png" alt=""></div><div class="shot"><img src="14-svc-mohandis-menu-02.png" alt=""></div><div class="shot"><img src="7-svc-crash-os-01.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra scenario | Custom integration with a tool that has no ready connector">الباقات ومدة التسليم. الإضافات: سيناريو إضافي — تكامل مخصص مع أداة مالهاش ربط جاهز</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 4 days">مدة التسليم: 4 أيام</div><ul><li data-en="One scenario (form → sheet → notification)">سيناريو واحد (فورم → شيت → إشعار)</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="3 scenarios">3 سيناريوهات</li><li data-en="error handling">معالجة أخطاء</li><li data-en="documentation">توثيق</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 12 days">مدة التسليم: 12 يومًا</div><ul><li data-en="5 scenarios">5 سيناريوهات</li><li data-en="custom API integration">تكامل مخصص على API</li><li data-en="14-day follow-up">متابعة 14 يوم</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra scenario | Custom integration with a tool that has no ready connector">الباقات ومدة التسليم. الإضافات: سيناريو إضافي — تكامل مخصص مع أداة مالهاش ربط جاهز</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 4 days">مدة التسليم: 4 أيام</div><ul><li data-en="One scenario (form → sheet → notification)">سيناريو واحد (فورم → شيت → إشعار)</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 7 days">مدة التسليم: 7 أيام</div><ul><li data-en="3 scenarios">3 سيناريوهات</li><li data-en="error handling">معالجة أخطاء</li><li data-en="documentation">توثيق</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 12 days">مدة التسليم: 12 يومًا</div><ul><li data-en="5 scenarios">5 سيناريوهات</li><li data-en="custom API integration">تكامل مخصص على API</li><li data-en="14-day follow-up">متابعة 14 يوم</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want this service for your project?">عايز الخدمة دي لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 

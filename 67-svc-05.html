@@ -58,6 +58,11 @@ footer .sect-h{color:#fff}
 footer p{color:#b9c6d4;max-width:720px}
 footer .btn-primary{box-shadow:0 8px 0 #a3831c}
 </style>
+  <script>
+  /* Umami analytics: keep only allowlisted UTM params, strip every other query param */
+  function umamiClean(type,payload){try{var u=new URL(payload.url,location.origin);var keep=['utm_source','utm_medium','utm_campaign','utm_term','utm_content'];Array.from(u.searchParams.keys()).forEach(function(k){if(keep.indexOf(k)===-1)u.searchParams['delete'](k)});payload.url=u.pathname+(u.searchParams.toString()?'?'+u.searchParams.toString():'')}catch(e){}return payload}
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="85601214-0048-4820-bd7f-a569288eccb2" data-before-send="umamiClean"></script>
 </head>
 <body>
 <div class="bar"><div class="wrap">
@@ -70,7 +75,7 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <h1 data-en="All your work on one screen">شغلك كله في شاشة واحدة</h1>
   <p class="lede" data-en="A management system that brings orders, stock and reports into one screen.">أبني نظام إدارة يلمّ الطلبات والمخزون والتقارير في شاشة واحدة.</p>
   <div class="cta-row">
-    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a>
+    <a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a>
     <a class="btn btn-ghost" href="#vid" data-en="Watch the video">شوف الفيديو</a>
   </div>
   <div class="video" id="vid"><video controls playsinline preload="metadata" src="24-svc-video-05.mp4"></video></div>
@@ -92,12 +97,12 @@ footer .btn-primary{box-shadow:0 8px 0 #a3831c}
   <div class="shots"><div class="shot"><img src="7-svc-crash-os-01.png" alt=""></div><div class="shot"><img src="8-svc-crash-os-02.png" alt=""></div><div class="shot"><img src="9-svc-crash-os-03.png" alt=""></div></div>
 </div></section>
 
-<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra module (branch stock / suppliers) | WhatsApp link to send invoices">الباقات ومدة التسليم. الإضافات: وحدة إضافية (مخزون فرعي / موردين) — ربط النظام بواتساب لإرسال الفواتير</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: 14 يومًا</div><ul><li data-en="Dashboard">لوحة تحكم</li><li data-en="orders">طلبات</li><li data-en="stock">مخزون</li><li data-en="basic report">تقرير أساسي</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 21 days">مدة التسليم: 21 يومًا</div><ul><li data-en="PDF invoices">فواتير PDF</li><li data-en="user permissions">صلاحيات مستخدمين</li><li data-en="Excel export">تصدير Excel</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote">اطلب عرض سعر</a><div class="d" data-en="Delivery: 30 days">مدة التسليم: 30 يومًا</div><ul><li data-en="advanced reports">تقارير متقدمة</li><li data-en="notifications">إشعارات</li><li data-en="backups">نسخ احتياطي</li><li data-en="30-day follow-up">متابعة 30 يوم</li></ul></div></div></div></section>
+<section id="pk"><div class="wrap"><h2 class="sect-h" data-en="Packages">الباقات</h2><p class="sect-s" data-en="Packages and delivery time. Add-ons: Extra module (branch stock / suppliers) | WhatsApp link to send invoices">الباقات ومدة التسليم. الإضافات: وحدة إضافية (مخزون فرعي / موردين) — ربط النظام بواتساب لإرسال الفواتير</p><div class="pkgs"><div class="pkg"><h3 data-en="Basic">أساسية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 14 days">مدة التسليم: 14 يومًا</div><ul><li data-en="Dashboard">لوحة تحكم</li><li data-en="orders">طلبات</li><li data-en="stock">مخزون</li><li data-en="basic report">تقرير أساسي</li></ul></div><div class="pkg"><h3 data-en="Advanced">متقدمة</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 21 days">مدة التسليم: 21 يومًا</div><ul><li data-en="PDF invoices">فواتير PDF</li><li data-en="user permissions">صلاحيات مستخدمين</li><li data-en="Excel export">تصدير Excel</li></ul></div><div class="pkg"><h3 data-en="Pro">احترافية</h3><a class="p" href="https://wa.me/96565704145" style="text-decoration:none;display:inline-block;font-size:24px" data-en="Request a quote" data-umami-event="quote_submitted">اطلب عرض سعر</a><div class="d" data-en="Delivery: 30 days">مدة التسليم: 30 يومًا</div><ul><li data-en="advanced reports">تقارير متقدمة</li><li data-en="notifications">إشعارات</li><li data-en="backups">نسخ احتياطي</li><li data-en="30-day follow-up">متابعة 30 يوم</li></ul></div></div></div></section>
 
 <footer><div class="wrap">
   <h2 class="sect-h" data-en="Want this service for your project?">عايز الخدمة دي لمشروعك؟</h2>
   <p data-en="ALMOHANDIS SYSTEMS builds websites, stores, apps and management systems for any business or field, from idea to running.">ALMOHANDIS SYSTEMS بتبني مواقع ومتاجر وتطبيقات وأنظمة إدارة لأي نشاط أو مجال، من الفكرة لحد التشغيل.</p>
-  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp">اتكلم معايا على واتساب</a></p>
+  <p><a class="btn btn-primary" href="https://wa.me/96565704145" data-en="Talk on WhatsApp" data-umami-event="whatsapp_click">اتكلم معايا على واتساب</a></p>
   <p style="font-size:14px;color:#7f8fa1">ALMOHANDIS · SYSTEMS</p>
 </div></footer>
 
