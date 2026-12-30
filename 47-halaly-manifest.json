@@ -1,9 +1,9 @@
 {
-  "name": "حلالي — لحوم وطيبات حلال",
+  "name": "حلالي — لحوم وطيبات حلال مختارة",
   "short_name": "حلالي",
-  "description": "متجر ودليل حلال",
   "start_url": "./47-halaly.html",
   "scope": "./",
+  "id": "./47-halaly.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0E4636",
@@ -23,6 +23,5 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "id": "./47-halaly.html"
+  ]
 }

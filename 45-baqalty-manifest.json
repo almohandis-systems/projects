@@ -1,9 +1,9 @@
 {
   "name": "بقالتي — بقالتك على بابك",
   "short_name": "بقالتي",
-  "description": "متجر بقالة أونلاين",
   "start_url": "./45-baqalty.html",
   "scope": "./",
+  "id": "./45-baqalty.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#0E4636",
@@ -23,6 +23,5 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
-  ],
-  "id": "./45-baqalty.html"
+  ]
 }
