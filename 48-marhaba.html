@@ -3116,9 +3116,12 @@ window.SIM_AUDIO = {
     const vm = document.getElementById('voiceMode');
 
     if (vm) vm.textContent = 'الردود من العقل السحابى (Worker) + صوت المتصفح';
-    if (!SR && vm) vm.textContent += ' • التعرف على الكلام مش مدعوم فى المتصفح ده — استخدم الكتابة';
+    if (vm) vm.textContent += ' • بتسمعك من المايك وتفهم الكلام على السيرفر (whisper)';
 
-    function begin() {
+    /* ── مايك حقيقى → whisper على الـWorker → العقل → صوت ── */
+    const MIC = { stream: null, rec: null, chunks: [], ctx: null, timer: null, spoke: false, lastLoud: 0, startAt: 0 };
+
+    function srBegin() {
       if (!SR) { typeRow.style.display = 'flex'; liveState('اكتب طلبك'); return; }
       LIVE.rec = new SR(); LIVE.rec.lang = 'ar-EG'; LIVE.rec.continuous = true; LIVE.rec.interimResults = true;
       LIVE.rec.onresult = (e) => {
@@ -3134,15 +3137,89 @@ window.SIM_AUDIO = {
           LIVE.timer = setTimeout(() => { const txt = LIVE.buffer; LIVE.buffer = ''; liveState('بتفكر…'); handleUtterance(txt); }, 1200);
         }
       };
-      LIVE.rec.onerror = (e) => { liveState('مشكلة فى المايك: ' + e.error + ' — تقدر تكتب بدل الكلام'); };
+      LIVE.rec.onerror = () => { liveState('تعرف الكلام مش شغال — بجرّب المايك المباشر'); setTimeout(micStart, 200); };
       LIVE.rec.onend = () => { if (LIVE.listening) { try { LIVE.rec.start(); } catch (err) {} } };
-      try { LIVE.rec.start(); } catch (e) {}
+      try { LIVE.rec.start(); } catch (e) { setTimeout(micStart, 200); }
       LIVE.listening = true;
       dot.style.display = 'inline-flex'; startBtn.disabled = true; endBtn.disabled = false;
       liveState('بتسمعك — اتكلم عادى');
     }
+
+    async function micStart() {
+      if (!LIVE.listening) return;
+      if (MIC.rec && MIC.rec.state === 'recording') return;
+      if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) { srBegin(); return; }
+      try {
+        MIC.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        if (SR) { srBegin(); return; }
+        typeRow.style.display = 'flex'; liveState('المايك مش متاح — اكتب طلبك'); return;
+      }
+      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : '';
+      MIC.rec = new MediaRecorder(MIC.stream, mime ? { mimeType: mime } : undefined);
+      MIC.chunks = []; MIC.spoke = false; MIC.startAt = Date.now(); MIC.lastLoud = Date.now();
+      MIC.rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) MIC.chunks.push(ev.data); };
+      MIC.rec.onstop = () => { micUpload(); };
+      MIC.rec.start();
+      try {
+        MIC.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = MIC.ctx.createMediaStreamSource(MIC.stream);
+        const an = MIC.ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+        const buf = new Uint8Array(an.fftSize);
+        clearInterval(MIC.timer);
+        MIC.timer = setInterval(() => {
+          an.getByteTimeDomainData(buf);
+          let sum = 0;
+          for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+          const rms = Math.sqrt(sum / buf.length);
+          if (rms > 0.02) { MIC.spoke = true; MIC.lastLoud = Date.now(); }
+          if (MIC.spoke && Date.now() - MIC.lastLoud > 1400) micStop();
+          else if (!MIC.spoke && Date.now() - MIC.startAt > 7000) micStop();
+        }, 200);
+      } catch (e) {}
+      dot.style.display = 'inline-flex'; startBtn.disabled = true; endBtn.disabled = false;
+      liveState('بتسمعك — اتكلم عادى وهى هتسيبك تخلص');
+    }
+
+    function micStop() {
+      clearInterval(MIC.timer);
+      try { if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); } catch (e) {}
+    }
+
+    function micUpload() {
+      const blob = new Blob(MIC.chunks, { type: 'audio/webm' });
+      try { MIC.stream && MIC.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
+      try { MIC.ctx && MIC.ctx.close(); } catch (e) {}
+      if (!blob.size || blob.size < 2000) { if (LIVE.listening) setTimeout(micStart, 500); return; }
+      const fr = new FileReader();
+      fr.onload = async () => {
+        const b64 = String(fr.result || '').split(',')[1] || '';
+        liveState('بسمعك… بفهم كلامك');
+        try {
+          const r = await fetch(BRAIN + '/stt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ audio: b64 }) });
+          const j = await r.json();
+          const txt = ((j && j.text) || '').trim();
+          if (!txt) { liveState('مسمعتش كلام — قول تانى'); if (LIVE.listening) setTimeout(micStart, 500); return; }
+          await handleUtterance(txt);
+        } catch (e) {
+          liveState('النت قطع — تقدر تكتب طلبك');
+        }
+        if (LIVE.listening) setTimeout(micStart, 700);
+      };
+      fr.readAsDataURL(blob);
+    }
+
+    function begin() {
+      LIVE.listening = true;
+      dot.style.display = 'inline-flex'; startBtn.disabled = true; endBtn.disabled = false;
+      liveState('بجهّز المايك…');
+      micStart();
+    }
     function end() {
       LIVE.listening = false;
+      clearInterval(MIC.timer);
+      try { if (MIC.rec && MIC.rec.state === 'recording') MIC.rec.stop(); } catch (e) {}
+      try { MIC.stream && MIC.stream.getTracks().forEach((t) => t.stop()); } catch (e) {}
       try { LIVE.rec && LIVE.rec.stop(); } catch (e) {}
       try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (e) {}
       dot.style.display = 'none'; startBtn.disabled = false; endBtn.disabled = true;
