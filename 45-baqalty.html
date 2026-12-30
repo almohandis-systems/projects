@@ -436,6 +436,12 @@ textarea.field{min-height:72px;resize:vertical}
 .owner-bar .btn{width:auto;flex:0 0 auto;padding:9px 16px}
 .owner-bar .tiny{flex:1 1 auto;text-align:left;color:var(--ink-3,#7A8A83);font-size:11px}
 
+/* touch-press */
+.chip,.recipe,.btn,.pcard,.cat,.tabbar a,.iconbtn,.addbtn,.theme-chip{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .09s ease, box-shadow .12s ease}
+.chip:active,.recipe:active,.cat:active,.theme-chip:active{transform:scale(.955)}
+.btn:active,.addbtn:active,.iconbtn:active{transform:scale(.94)}
+.chip.on{background:var(--green,#0E4636);color:#fff;border-color:var(--green,#0E4636)}
+
 </style>
 <link rel="manifest" href="45-baqalty-manifest.json" />
 <meta name="theme-color" content="#0E4636" />
@@ -3351,7 +3357,9 @@ window.DATA.lights = [
         '<div class="tiny">' + a.fee + ' ج.م</div></button>').join('') + '</div>' +
       '<div class="lbl">طريقة الدفع</div><div class="chiprow" id="payRow">' +
       '<button class="chip on" data-pay="cash">كاش عند الاستلام</button><button class="chip" data-pay="card">كارت عند الاستلام</button><button class="chip" data-pay="wallet">محفظة بقالتي</button></div>' +
-      '<div class="lbl">ميعاد التوصيل</div><div class="chiprow"><button class="chip on">فورى (' + A.etaMinutes() + ' د)</button><button class="chip">النهاردة ٦–٨ م</button><button class="chip">بكرة الصبح</button></div>' +
+      '<div class="lbl">ميعاد التوصيل</div><div class="chiprow" id="slotRow">' +
+      [['now', 'فورى (' + A.etaMinutes() + ' د)'], ['today', 'النهاردة ٦–٨ م'], ['tomorrow', 'بكرة الصبح']].map((sl) =>
+        '<button class="chip ' + (((S.slot || 'now') === sl[0]) ? 'on' : '') + '" data-slot="' + sl[0] + '">' + sl[1] + '</button>').join('') + '</div>' +
       '<div class="totals"><div class="trow"><span>عدد الأصناف</span><span class="v">' + A.cartCount() + '</span></div>' +
       '<div class="trow"><span>المجموع</span><span class="v">' + A.money(A.subtotal()) + '</span></div>' +
       (S.coupon ? '<div class="trow"><span>كوبون ' + S.coupon + '</span><span class="v" style="color:var(--ok)">-' + A.money(A.couponValue()) + '</span></div>' : '') +
@@ -3761,7 +3769,7 @@ window.DATA.lights = [
 
   document.addEventListener('click', (e) => {
     if (e.target.id === 'askBtn') { const i = document.getElementById('askInput'); if (i) ask(i.value); return; }
-    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health]');
+    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-slot],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health]');
     if (!t) return;
 
     if (t.dataset.nav) { location.hash = '#/' + t.dataset.nav; return; }
@@ -3847,6 +3855,7 @@ window.DATA.lights = [
     }
     if (t.dataset.reset) { try { localStorage.removeItem('baqalty_v1'); } catch (e) {} location.hash = '#/home'; location.reload(); return; }
     if (t.dataset.clear) { S.q = ''; S.cat = ''; render(); return; }
+    if (t.dataset.slot) { S.slot = t.dataset.slot; A.save(); render(); A.toast(t.dataset.slot === 'now' ? 'التوصيل فورى' : t.dataset.slot === 'today' ? 'ميعاد النهاردة ٦–٨ م' : 'بكرة الصبح'); return; }
     if (t.dataset.pay) {
       document.querySelectorAll('#payRow .chip').forEach((c) => c.classList.remove('on'));
       t.classList.add('on'); return;
