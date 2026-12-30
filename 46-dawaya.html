@@ -4111,22 +4111,65 @@ window.DATA.lights = [
     return { ok: false, msg: 'الحاجة اللى بتسأل عنها مش فى كتالوج المتجر. سجلت سؤالك للمالك كإشارة طلب، ولو تقدر توصفها بكلمة تانية هدور تانى.' };
   }
 
+  // —— العقل الحقيقى (Worker + Workers AI) ——
+  const BRAIN = 'https://almohandis-app-brain.almohandissystems.workers.dev';
+  const BRAIN_APP = 'dawaya';
+  let BRAIN_HIST = [];
+  async function brainAsk(q) {
+    let catalog = [];
+    try {
+      catalog = (D.products || []).map((p) => ({
+        name: p.name, price: p.price, unit: p.unit, stock: p.stock,
+        cat: ((D.categories || []).find((c) => c.id === p.cat) || {}).name || p.cat || ''
+      }));
+    } catch (e) { catalog = []; }
+    const store = { name: ((D.brand && D.brand.name) || 'المتجر') };
+    const msgs = BRAIN_HIST.concat([{ role: 'user', content: String(q).slice(0, 500) }]).slice(-8);
+    const ctl = new AbortController();
+    const to = setTimeout(() => ctl.abort(), 15000);
+    try {
+      const r = await fetch(BRAIN + '/chat', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ app: BRAIN_APP, store: store, catalog: catalog, messages: msgs })
+      });
+      clearTimeout(to);
+      if (!r.ok) return null;
+      const j = await r.json();
+      if (!j || !j.reply) return null;
+      BRAIN_HIST = msgs.concat([{ role: 'assistant', content: String(j.reply) }]).slice(-8);
+      return String(j.reply);
+    } catch (e) { clearTimeout(to); return null; }
+  }
+
   function answer(q) { return smartAnswer(q); }
 
-  function ask(q) {
+  let ASK_BUSY = false;
+  async function ask(q) {
+    q = String(q || '').trim();
+    if (!q || ASK_BUSY) return;
+    ASK_BUSY = true;
     const log = document.getElementById('chatLog');
-    const res = answer(q);
-    A.logQuestion(q, res.ok ? 1 : 0);
-    if (log) {
-      const add = (who, msg) => {
-        const d = document.createElement('div');
-        d.style.cssText = 'max-width:85%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;' +
-          (who === 'me' ? 'align-self:flex-start;background:var(--green);color:#fff' : 'align-self:flex-end;background:#fff;border:1px solid var(--line)');
-        d.textContent = msg; log.appendChild(d); log.scrollTop = log.scrollHeight;
-      };
-      add('me', q); setTimeout(() => add('bot', res.msg), 120);
+    const inp0 = document.getElementById('askInput'); if (inp0) inp0.value = '';
+    let bot = null;
+    const add = (who, msg) => {
+      const d = document.createElement('div');
+      d.style.cssText = 'max-width:85%;padding:9px 12px;border-radius:12px;font-size:12.5px;line-height:1.6;' +
+        (who === 'me' ? 'align-self:flex-start;background:var(--green);color:#fff' : 'align-self:flex-end;background:#fff;border:1px solid var(--line)');
+      d.textContent = msg;
+      if (log) { log.appendChild(d); log.scrollTop = log.scrollHeight; }
+      return d;
+    };
+    if (log) { add('me', q); bot = add('bot', 'بيفكر…'); }
+    let msg = await brainAsk(q);
+    let ok = 1;
+    if (!msg) {
+      const res = answer(q);
+      msg = res.msg; ok = res.ok ? 1 : 0;
     }
-    const inp = document.getElementById('askInput'); if (inp) inp.value = '';
+    if (bot) bot.textContent = msg;
+    try { A.logQuestion(q, ok); } catch (e) {}
+    if (log) log.scrollTop = log.scrollHeight;
+    ASK_BUSY = false;
   }
 
   document.addEventListener('input', (e) => {
