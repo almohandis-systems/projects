@@ -2004,11 +2004,11 @@ window.DATA.lights = [
 .inst-card p{margin:0 0 10px;font-size:13px;color:#4A5A62;line-height:1.8}
 .inst-card button{margin-top:6px;width:100%;background:#0E4636;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-family:inherit}
 </style>
-<button class="inst-btn" id="instBtn">📲 ثبّت التطبيق</button>
-<div class="inst-sheet" id="instSheet"><div class="inst-card">
+<button class="inst-btn" id="instBtn" onclick="var s=document.getElementById('instSheet'),h=document.getElementById('instHow');if(window.__instDeferred){try{window.__instDeferred.prompt()}catch(e){};return;}h.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?'من سفارى: دوس زرار المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» ثم «إضافة».':'من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';s.classList.add('show')">📲 ثبّت التطبيق</button>
+<div class="inst-sheet" id="instSheet" onclick="if(event.target===this)this.classList.remove('show')"><div class="inst-card">
   <h3>ثبّت التطبيق على جهازك</h3>
   <p id="instHow"></p>
-  <button id="instClose">تمام</button>
+  <button id="instClose" onclick="document.getElementById('instSheet').classList.remove('show')">تمام</button>
 </div></div>
 <script id="pwa-js">
 (function(){
@@ -2017,7 +2017,7 @@ window.DATA.lights = [
   function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true;}
   function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
   function show(){if(!isStandalone())btn.classList.add('show');}
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show();});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;window.__instDeferred=e;show();});
   btn.addEventListener('click',function(){
     if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;});return;}
     how.textContent = isIOS()
