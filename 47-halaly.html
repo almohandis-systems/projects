@@ -428,6 +428,14 @@ textarea.field{min-height:72px;resize:vertical}
 .askrow .askinput{flex:1 1 auto;min-width:0;width:auto}
 .askrow .askbtn{flex:0 0 auto;padding:0 18px;white-space:nowrap}
 
+/* ==== شريط حفظ/رجوع لوحة المالك + ملء الشاشة ==== */
+.stage{padding:0;height:100dvh;min-height:0;align-items:stretch}
+.app{max-width:100%}
+@media(min-width:900px){.app{max-width:460px;margin:0 auto}}
+.owner-bar{position:sticky;top:0;z-index:26;display:flex;align-items:center;gap:8px;padding:8px 0;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line,#E6E9E7)}
+.owner-bar .btn{width:auto;flex:0 0 auto;padding:9px 16px}
+.owner-bar .tiny{flex:1 1 auto;text-align:left;color:var(--ink-3,#7A8A83);font-size:11px}
+
 </style>
 <link rel="manifest" href="47-halaly-manifest.json" />
 <meta name="theme-color" content="#0E4636" />
@@ -4257,7 +4265,7 @@ window.DATA.lights = [
     return { ok: false, msg: 'الحاجة اللى بتسأل عنها مش فى كتالوج المتجر. سجلت سؤالك للمالك كإشارة طلب، ولو تقدر توصفها بكلمة تانية هدور تانى.' };
   }
 
-  function answer(q) { return smartAnswer(q); } { return smartAnswer(q); }
+  function answer(q) { return smartAnswer(q); }
 
   function ask(q) {
     const log = document.getElementById('chatLog');
@@ -4295,6 +4303,13 @@ window.DATA.lights = [
     if (e.key === 'Escape' && !sheetWrap.hidden) closeSheet();
   });
 
+  // popstate-back: زر الرجوع بتاع أندرويد يرجع خطوة جوه التطبيق
+  try { history.replaceState({ app: 1 }, ''); } catch (e) {}
+  window.addEventListener('popstate', function () {
+    if (!sheetWrap.hidden) { closeSheet(); try { history.pushState({ app: 1 }, ''); } catch (e) {} return; }
+    var h = location.hash || '#/home';
+    if (h !== '#/home') { location.hash = '#/home'; try { history.pushState({ app: 1 }, ''); } catch (e) {} return; }
+  });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   window.addEventListener('online', () => { S.offline = false; render(); A.toast('النت رجع — تمت المزامنة'); });
   window.addEventListener('offline', () => { S.offline = true; render(); });
@@ -4388,6 +4403,7 @@ window.DATA.lights = [
       '<div class="ctl-card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">لوحة تحكم المالك</h3>' +
       '<div class="hint" style="margin:4px 0 0">كل حاجة هنا بتتطبق على المتجر فوراً وبتتحفظ على الجهاز.</div></div>' +
       '<span class="pill ok">تحكم كامل</span></div></div>' +
+      '<div class="owner-bar"><button class="btn lime" data-ctl="save-all">حفظ التغييرات</button><button class="btn ghost" data-ctl="back">رجوع</button><span class="tiny" id="saveHint">بيتسجل تلقائى على الجهاز ده</span></div>' +
       '<div class="ctl-tabs">' + tabs.map(([id, name]) => '<button class="' + (ctl.tab === id ? 'on' : '') + '" data-ctl="tab" data-tab="' + id + '">' + name + '</button>').join('') + '</div>' +
       ownerBody(v) + '</div></div>';
   }
@@ -4544,7 +4560,9 @@ window.DATA.lights = [
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
-      if (a === 'tab') { ctl.tab = t.dataset.tab; ctl.editing = null; refresh(); }
+      if (a === 'save-all') { A.save(); A.toast('التغييرات اتحفظت على الجهاز ده ✓'); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'اتحفظ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); return; }
+      else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
+      else if (a === 'tab') { ctl.tab = t.dataset.tab; ctl.editing = null; refresh(); }
       else if (a === 'theme') { S.themeId = t.dataset.v; S.themeVars = {}; A.save(); refresh(); }
       else if (a === 'reset-theme') { S.themeVars = {}; A.save(); refresh(); }
       else if (a === 'light') { S.light = t.dataset.v; A.save(); refresh(); }
