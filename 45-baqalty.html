@@ -3446,9 +3446,9 @@ window.DATA.lights = [
       '<button class="btn lime" data-nav="owner">لوحة تحكم المالك</button>' +
       '<button class="btn ghost" data-nav="dev">لوحة تحكم المطور</button>' +
       '<button class="btn ghost" data-nav="admin">تحليلات المتجر</button>' +
-      '<button class="btn ghost" data-sheet="features">نقاط التميّز عن Seoudi</button>' +
-      '<button class="btn ghost" data-reset="1" style="color:var(--bad)">مسح البيانات التجريبية</button></div>' +
-      '<div class="rtl-note">بقالتي — نسخة عرض من ALMOHANDIS SYSTEMS. البيانات تجريبية بالكامل.</div></section></div>';
+      '<button class="btn ghost" data-sheet="features">نقاط التميّز</button>' +
+      '<button class="btn ghost" data-reset="1" style="color:var(--bad)">مسح كل البيانات</button></div>' +
+      '<div class="rtl-note">بقالتي — من ALMOHANDIS SYSTEMS.</div></section></div>';
   }
 
   /* ---------- لوحة المالك ---------- */
@@ -3460,7 +3460,7 @@ window.DATA.lights = [
     const max = top[0].v;
     return '<div class="wrap" style="max-width:1100px;margin:0 auto"><div class="backline" data-nav="account" style="padding-right:0">' + ic('back') + 'رجوع للحساب</div>' +
       '<section class="sec" style="margin-top:8px"><div class="between"><h2 style="font-family:var(--display);font-size:26px;color:var(--green)">لوحة المالك</h2>' +
-      '<span class="tag warn">بيانات تجريبية</span></div>' +
+      '<span class="tag ok">بيانات المتجر</span></div>' +
       '<div class="kpis" style="margin-top:12px">' +
       kpi('مبيعات اليوم', A.money(sales), '+18% عن أمس') +
       kpi('طلبات اليوم', A.num(ordersToday), '+6 طلبات') +
@@ -3556,7 +3556,7 @@ window.DATA.lights = [
       ];
       return '<button class="close" data-close>✕</button><div class="grab"></div><h3>١٢ نقطة تميّز</h3>' +
         '<ol style="padding-inline-start:18px;font-size:13px;line-height:1.9;margin:10px 0 0">' + f.map((x) => '<li>' + x + '</li>').join('') + '</ol>' +
-        '<div class="tiny" style="margin-top:8px">مقارنة بتجربة Seoudi الحالية (تقييم ٣.٩ على جوجل بلاى بسبب المخزون والبدائل).</div>';
+        '<div class="tiny" style="margin-top:8px">مقارنة بتجربة التطبيقات المنافسة الحالية (تقييم ٣.٩ على جوجل بلاى بسبب المخزون والبدائل).</div>';
     }
     return '';
   }
@@ -3766,6 +3766,14 @@ window.DATA.lights = [
     if (q) q.textContent = sheetState.qty;
     if (st) st.textContent = A.money((p.cut ? p.price * (sheetState.grams / 1000) : p.price) * sheetState.qty);
   }
+
+  // ضمان إن شريط التنقل السفلى يشتغل فى كل الحالات
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('#tabbar [data-nav]') : null;
+    if (!t) return;
+    var h = '#/' + t.dataset.nav;
+    if (location.hash !== h) location.hash = h;
+  }, true);
 
   document.addEventListener('click', (e) => {
     if (e.target.id === 'askBtn') { const i = document.getElementById('askInput'); if (i) ask(i.value); return; }
@@ -4466,7 +4474,7 @@ window.DATA.lights = [
       '<div class="ctl-card"><h3>أدوات</h3>' +
       '<div class="stack"><button class="btn ghost" data-nav="owner">لوحة المالك</button>' +
       '<button class="btn ghost" data-ctl="seed">إعادة تعبئة بيانات العرض</button>' +
-      '<button class="btn ghost" style="color:var(--bad)" data-reset="1">مسح كل البيانات التجريبية</button></div></div>' +
+      '<button class="btn ghost" style="color:var(--bad)" data-reset="1">مسح كل البيانات</button></div></div>' +
       '</div></div>';
   }
 
