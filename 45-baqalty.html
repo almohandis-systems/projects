@@ -4170,9 +4170,9 @@ window.DATA.lights = [
   // popstate-back: زر الرجوع بتاع أندرويد يرجع خطوة جوه التطبيق
   try { history.replaceState({ app: 1 }, ''); } catch (e) {}
   window.addEventListener('popstate', function () {
+    // زر الرجوع: نقفل الشيت لو مفتوح، وإلا نعيد الرسم حسب العنوان الحالى (من غير ما نرجّع للرئيسية)
     if (!sheetWrap.hidden) { closeSheet(); try { history.pushState({ app: 1 }, ''); } catch (e) {} return; }
-    var h = location.hash || '#/home';
-    if (h !== '#/home') { location.hash = '#/home'; try { history.pushState({ app: 1 }, ''); } catch (e) {} return; }
+    try { render(); } catch (e) {}
   });
   window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
   window.addEventListener('online', () => { S.offline = false; render(); A.toast('النت رجع — تمت المزامنة'); });

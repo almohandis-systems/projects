@@ -1,6 +1,6 @@
-const CACHE='46-dawaya-v2';
+const CACHE='46-dawaya-v3';
 self.addEventListener('install',e=>{self.skipWaiting()});
-self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)));}catch(err){}await self.clients.claim();})())});
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
