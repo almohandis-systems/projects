@@ -7497,7 +7497,7 @@
     return ctx;
   }
   var MADAR_KEY = "madar.state.v1";
-  function storeName2(s) {
+  function storeName(s) {
     const st = s.settings || {};
     return String(st.storeName || st.receiptHeader || "\u0645\u062F\u0627\u0631").trim() || "\u0645\u062F\u0627\u0631";
   }
@@ -7956,7 +7956,7 @@
         footer: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", block: true, onClick: onClose, children: "\u062A\u0645\u0627\u0645\u060C \u0641\u0627\u062A\u0648\u0631\u0629 \u062C\u062F\u064A\u062F\u0629" }) }),
         children: inv ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-receipt", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-receipt-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: storeName2(s) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: storeName(s) }),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
               dayLabel(inv.at),
               " \xB7 ",
@@ -9131,7 +9131,7 @@
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             app: "madar",
-            store: { name: storeName2(s) },
+            store: { name: storeName(s) },
             catalog,
             knowledge,
             messages: next.slice(-8).map((m) => ({ role: m.role, content: m.text }))
@@ -9474,7 +9474,7 @@
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "\u0646\u0638\u0627\u0645 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637: \u0628\u064A\u0639 \u0648\u0648\u0631\u062F\u064A\u0627\u062A \u0648\u0645\u062E\u0632\u0648\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0639\u0645\u0644\u0627\u0621 \u0648\u062A\u0642\u0627\u0631\u064A\u0631. \u0643\u0644 \u0631\u0642\u0645 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u064A\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627\u060C \u0648\u0643\u0644 \u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644 \u0648\u062A\u0641\u062A\u062D." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-badge", children: "\u062A\u062C\u0631\u0628\u0629 \u062A\u0641\u0627\u0639\u0644\u064A\u0629" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-badge", children: "ALMOHANDIS SYSTEMS" })
     ] });
   }
   function App() {
