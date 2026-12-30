@@ -1,0 +1,28 @@
+{
+  "name": "بقالتي — بقالتك على بابك",
+  "short_name": "بقالتي",
+  "description": "متجر بقالة أونلاين",
+  "start_url": "./45-baqalty.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0E4636",
+  "lang": "ar",
+  "dir": "rtl",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "45-baqalty-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "45-baqalty-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./45-baqalty.html"
+}
