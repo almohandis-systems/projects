@@ -3781,12 +3781,14 @@ window.DATA.lights = [
     if (st) st.textContent = A.money((p.cut ? p.price * (sheetState.grams / 1000) : p.price) * sheetState.qty);
   }
 
-  // ضمان إن شريط التنقل السفلى يشتغل فى كل الحالات
+  // شريط التنقل السفلى: pushState + حدث hashchange يدوى (من غير حلقة ترجيع للرئيسية)
   document.addEventListener('click', function (e) {
     var t = e.target && e.target.closest ? e.target.closest('#tabbar [data-nav]') : null;
     if (!t) return;
     var h = '#/' + t.dataset.nav;
-    if (location.hash !== h) location.hash = h;
+    if (location.hash === h) { try { render(); } catch (err) {} return; }
+    try { history.pushState({ app: 1 }, '', h); } catch (err) { location.hash = h; }
+    try { window.dispatchEvent(new HashChangeEvent('hashchange')); } catch (err2) { try { render(); } catch (err3) {} }
   }, true);
 
   document.addEventListener('click', (e) => {
