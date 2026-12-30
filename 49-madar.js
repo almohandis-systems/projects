@@ -7283,7 +7283,7 @@
   var import_client = __toESM(require_client());
 
   // src/App.tsx
-  var import_react6 = __toESM(require_react());
+  var import_react7 = __toESM(require_react());
 
   // src/store.tsx
   var import_react = __toESM(require_react());
@@ -9079,11 +9079,97 @@
     ] });
   }
 
-  // src/App.tsx
+  // src/screens-d.tsx
+  var import_react6 = __toESM(require_react());
   var import_jsx_runtime6 = __toESM(require_jsx_runtime());
-  var ViewCtx = (0, import_react6.createContext)({ view: "home", go: () => {
+  var BRAIN = "https://almohandis-app-brain.almohandissystems.workers.dev";
+  function AssistantScreen() {
+    const { s } = useApp();
+    const [msgs, setMsgs] = (0, import_react6.useState)([
+      { role: "assistant", text: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643. \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0645\u062F\u0627\u0631 \u2014 \u0627\u0633\u0623\u0644\u0646\u0649 \u0639\u0646 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0623\u0648 \u0642\u0648\u0644\u0649 \xAB\u0625\u064A\u0647 \u0627\u0644\u0644\u0649 \u0646\u0627\u0642\u0635 \u0639\u0646\u062F\u0649\u061F\xBB." }
+    ]);
+    const [text, setText] = (0, import_react6.useState)("");
+    const [busy, setBusy] = (0, import_react6.useState)(false);
+    const logRef = (0, import_react6.useRef)(null);
+    const cur = s.settings.currency;
+    async function send() {
+      const q = text.trim();
+      if (!q || busy) return;
+      setText("");
+      const next = [...msgs, { role: "user", text: q }];
+      setMsgs(next);
+      setBusy(true);
+      const catalog = s.products.slice(0, 120).map((p) => ({
+        name: p.name,
+        price: p.price,
+        unit: p.unit,
+        stock: p.qty,
+        cat: p.cat
+      }));
+      const knowledge = [
+        "\u0646\u0648\u0639 \u0627\u0644\u0646\u0634\u0627\u0637: " + s.activity,
+        "\u0627\u0644\u0639\u0645\u0644\u0629: " + cur,
+        "\u0639\u062F\u062F \u0627\u0644\u0623\u0635\u0646\u0627\u0641: " + s.products.length,
+        "\u0623\u0635\u0646\u0627\u0641 \u0646\u0627\u0642\u0635\u0629 (\u0645\u062E\u0632\u0648\u0646 \u0623\u0642\u0644 \u0645\u0646 5): " + s.products.filter((p) => p.qty < 5).map((p) => p.name + " (" + p.qty + ")").join("\u060C "),
+        "\u0625\u062C\u0645\u0627\u0644\u0649 \u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u064A\u0648\u0645: " + money(s.invoices.filter((i) => new Date(i.at).toDateString() === (/* @__PURE__ */ new Date()).toDateString()).reduce((a, i) => a + i.total, 0), cur)
+      ];
+      try {
+        const r = await fetch(BRAIN + "/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            app: "madar",
+            store: { name: s.settings.storeName || "\u0627\u0644\u0646\u0634\u0627\u0637" },
+            catalog,
+            knowledge,
+            messages: next.slice(-8).map((m) => ({ role: m.role, content: m.text }))
+          })
+        });
+        const j = await r.json();
+        const reply = j && j.reply || "\u0645\u0634 \u0642\u0627\u062F\u0631 \u0623\u0631\u062F \u062F\u0644\u0648\u0642\u062A\u0649 \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u0649.";
+        setMsgs((m) => [...m, { role: "assistant", text: String(reply) }]);
+      } catch (e) {
+        setMsgs((m) => [...m, { role: "assistant", text: "\u0627\u0644\u0646\u062A \u0645\u0634 \u0645\u062A\u0627\u062D \u2014 \u062C\u0631\u0651\u0628 \u062A\u0627\u0646\u0649 \u0628\u0639\u062F \u0634\u0648\u064A\u0629." }]);
+      }
+      setBusy(false);
+      setTimeout(() => {
+        if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
+      }, 60);
+    }
+    return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-stack", children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u0649" }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-muted", children: "\u0645\u0646 \u0643\u062A\u0627\u0644\u0648\u062C\u0643 \u0648\u0645\u062E\u0632\u0648\u0646\u0643 \u0627\u0644\u062D\u0642\u064A\u0642\u0649" })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { ref: logRef, style: { maxHeight: 380, overflow: "auto", display: "flex", flexDirection: "column", gap: 8, padding: "6px 2px" }, children: [
+        msgs.map((m, i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { style: {
+          alignSelf: m.role === "user" ? "flex-start" : "flex-end",
+          background: m.role === "user" ? "#12161C" : "#fff",
+          color: m.role === "user" ? "#fff" : "#12161C",
+          border: m.role === "user" ? "0" : "1px solid #E6E8EC",
+          borderRadius: 12,
+          padding: "9px 12px",
+          maxWidth: "85%",
+          fontSize: 13,
+          lineHeight: 1.7,
+          whiteSpace: "pre-wrap"
+        }, children: m.text }, i)),
+        busy ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-muted", style: { alignSelf: "flex-end" }, children: "\u0628\u064A\u0641\u0643\u0631\u2026" }) : null
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 10 }, children: [
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Input, { value: text, onChange: (e) => setText(e.target.value), placeholder: "\u0627\u0643\u062A\u0628 \u0633\u0624\u0627\u0644\u0643\u2026", onKeyDown: (e) => {
+          if (e.key === "Enter") send();
+        } }),
+        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { variant: "primary", onClick: send, children: "\u0627\u0628\u0639\u062A" })
+      ] })
+    ] }) });
+  }
+
+  // src/App.tsx
+  var import_jsx_runtime7 = __toESM(require_jsx_runtime());
+  var ViewCtx = (0, import_react7.createContext)({ view: "home", go: () => {
   } });
-  var useView = () => (0, import_react6.useContext)(ViewCtx);
+  var useView = () => (0, import_react7.useContext)(ViewCtx);
   var GROUPS = [
     {
       label: "\u0627\u0644\u0628\u064A\u0639",
@@ -9108,6 +9194,7 @@
         { id: "shift", label: "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0648\u0627\u0644\u062F\u0631\u062C", icon: "M3 6h18v12H3z M3 12h18 M10 9h4" },
         { id: "roles", label: "\u0627\u0644\u0641\u0631\u064A\u0642 \u0648\u0627\u0644\u0635\u0644\u0627\u062D\u064A\u0627\u062A", icon: "M9 8a3 3 0 100-6 3 3 0 000 6z M2 19c1-3 3-5 7-5s6 2 7 5 M17 8h4 M17 12h4" },
         { id: "devices", label: "\u0627\u0644\u0623\u062C\u0647\u0632\u0629", icon: "M4 5h16v10H4z M9 19h6 M12 15v4" },
+        { id: "assistant", label: "\u0627\u0644\u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0630\u0643\u0649", icon: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8z" },
         { id: "pro", label: "\u0645\u062F\u0627\u0631 \u0628\u0631\u0648", icon: "M12 3l9 5-9 5-9-5 9-5z M3 13l9 5 9-5" },
         { id: "settings", label: "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A", icon: "M12 15a3 3 0 100-6 3 3 0 000 6z M12 2v3 M12 19v3 M4 12H2 M22 12h-2" }
       ]
@@ -9129,16 +9216,16 @@
     settings: "\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A"
   };
   function Icon({ d }) {
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", className: "md-ico", children: d.split(" M").map((seg, i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("path", { d: i === 0 ? seg : "M" + seg, fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, i)) });
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("svg", { viewBox: "0 0 24 24", "aria-hidden": "true", className: "md-ico", children: d.split(" M").map((seg, i) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("path", { d: i === 0 ? seg : "M" + seg, fill: "none", stroke: "currentColor", strokeWidth: "1.6", strokeLinecap: "round", strokeLinejoin: "round" }, i)) });
   }
   function Home() {
     const { s, add, pay, setActivity } = useApp();
     const { go } = useView();
     const shift = s.shifts.find((sh) => !sh.closedAt);
     const t = shiftTotals(s, shift);
-    const [payOpen, setPayOpen] = (0, import_react6.useState)(false);
+    const [payOpen, setPayOpen] = (0, import_react7.useState)(false);
     const low = s.products.filter((p) => p.qty < 900 && p.qty <= 8);
-    const byHour = (0, import_react6.useMemo)(() => {
+    const byHour = (0, import_react7.useMemo)(() => {
       const now = Date.now();
       const hourMs = 36e5;
       const buckets = Array.from({ length: 8 }, (_, i) => {
@@ -9151,7 +9238,7 @@
       });
       return buckets.map((b) => ({ label: b.label, value: b.value }));
     }, [s.invoices]);
-    const top = (0, import_react6.useMemo)(() => {
+    const top = (0, import_react7.useMemo)(() => {
       const map = /* @__PURE__ */ new Map();
       s.invoices.filter((i) => i.status !== "returned").forEach((i) => i.lines.forEach((l) => {
         const cur = map.get(l.pid) || { name: l.name, qty: 0, total: 0 };
@@ -9161,103 +9248,103 @@
       }));
       return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 5);
     }, [s.invoices]);
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-stack", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-hero-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-eyebrow", children: "\u0627\u0644\u064A\u0648\u0645" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h2", { children: shift ? "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0634\u063A\u0627\u0644\u0629 \u0645\u0646 " + clock(shift.openedAt) : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: shift ? "\u0627\u0644\u062F\u0631\u062C \u0641\u064A\u0647 " + money(t.expected, s.settings.currency) + " \u0645\u062A\u0648\u0642\u0639\u060C \u0648" + t.count + " \u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u062A\u0633\u062C\u0644\u062A \u0641\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u062F\u064A." : "\u0627\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629 \u0639\u0634\u0627\u0646 \u062A\u0642\u062F\u0631 \u062A\u0628\u064A\u0639\u060C \u0648\u0627\u0644\u062F\u0631\u062C \u064A\u062A\u062D\u0633\u0628 \u0635\u062D \u0622\u062E\u0631 \u0627\u0644\u064A\u0648\u0645." })
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-stack", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-hero-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-eyebrow", children: "\u0627\u0644\u064A\u0648\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: shift ? "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0634\u063A\u0627\u0644\u0629 \u0645\u0646 " + clock(shift.openedAt) : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: shift ? "\u0627\u0644\u062F\u0631\u062C \u0641\u064A\u0647 " + money(t.expected, s.settings.currency) + " \u0645\u062A\u0648\u0642\u0639\u060C \u0648" + t.count + " \u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u062A\u0633\u062C\u0644\u062A \u0641\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u062F\u064A." : "\u0627\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629 \u0639\u0634\u0627\u0646 \u062A\u0642\u062F\u0631 \u062A\u0628\u064A\u0639\u060C \u0648\u0627\u0644\u062F\u0631\u062C \u064A\u062A\u062D\u0633\u0628 \u0635\u062D \u0622\u062E\u0631 \u0627\u0644\u064A\u0648\u0645." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-hero-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { variant: "primary", onClick: () => go("register"), children: "\u0627\u0628\u062F\u0623 \u0628\u064A\u0639" }),
-          shift ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { onClick: () => go("shift"), children: "\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0648\u0631\u062F\u064A\u0629" }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { onClick: () => go("shift"), children: "\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-hero-actions", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { variant: "primary", onClick: () => go("register"), children: "\u0627\u0628\u062F\u0623 \u0628\u064A\u0639" }),
+          shift ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { onClick: () => go("shift"), children: "\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0648\u0631\u062F\u064A\u0629" }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { onClick: () => go("shift"), children: "\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629" })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-stats", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stat, { label: "\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0648\u0631\u062F\u064A\u0629", value: money(t.cash + t.card + t.credit, s.settings.currency), sub: t.count + " \u0641\u0648\u0627\u062A\u064A\u0631" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stat, { label: "\u0643\u0627\u0634 \u0641\u064A \u0627\u0644\u062F\u0631\u062C", value: money(t.expected, s.settings.currency), sub: "\u0645\u062A\u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u062D\u0631\u0643\u0627\u062A" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stat, { label: "\u0622\u062C\u0644 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644\u0627\u0621", value: money(s.clients.reduce((a, c) => a + c.balance, 0), s.settings.currency), sub: s.clients.filter((c) => c.balance > 0).length + " \u0639\u0644\u064A\u0647\u0645 \u0622\u062C\u0644" }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Stat, { label: "\u0623\u0635\u0646\u0627\u0641 \u062A\u062D\u062A \u0627\u0644\u062D\u062F", value: String(low.length), sub: low.length ? "\u0645\u062D\u062A\u0627\u062C\u0629 \u0637\u0644\u0628 \u0634\u0631\u0627\u0621" : "\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u062A\u0645\u0627\u0645", tone: low.length ? "down" : void 0 })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-stats", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0648\u0631\u062F\u064A\u0629", value: money(t.cash + t.card + t.credit, s.settings.currency), sub: t.count + " \u0641\u0648\u0627\u062A\u064A\u0631" }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0643\u0627\u0634 \u0641\u064A \u0627\u0644\u062F\u0631\u062C", value: money(t.expected, s.settings.currency), sub: "\u0645\u062A\u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u062D\u0631\u0643\u0627\u062A" }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0622\u062C\u0644 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644\u0627\u0621", value: money(s.clients.reduce((a, c) => a + c.balance, 0), s.settings.currency), sub: s.clients.filter((c) => c.balance > 0).length + " \u0639\u0644\u064A\u0647\u0645 \u0622\u062C\u0644" }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0623\u0635\u0646\u0627\u0641 \u062A\u062D\u062A \u0627\u0644\u062D\u062F", value: String(low.length), sub: low.length ? "\u0645\u062D\u062A\u0627\u062C\u0629 \u0637\u0644\u0628 \u0634\u0631\u0627\u0621" : "\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u062A\u0645\u0627\u0645", tone: low.length ? "down" : void 0 })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-two", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-muted", children: "\u0645\u0646 \u0669 \u0627\u0644\u0635\u0628\u062D" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-two", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "\u0627\u0644\u0645\u0628\u064A\u0639\u0627\u062A \u0639\u0644\u0649 \u0627\u0644\u064A\u0648\u0645" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-muted", children: "\u0645\u0646 \u0669 \u0627\u0644\u0635\u0628\u062D" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Bars, { data: byHour, currency: s.settings.currency })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Bars, { data: byHour, currency: s.settings.currency })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0627\u0644\u0623\u0643\u062B\u0631 \u0628\u064A\u0639\u064B\u0627" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-muted", children: "\u0628\u0627\u0644\u0642\u064A\u0645\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "\u0627\u0644\u0623\u0643\u062B\u0631 \u0628\u064A\u0639\u064B\u0627" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-muted", children: "\u0628\u0627\u0644\u0642\u064A\u0645\u0629" })
           ] }),
-          top.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ul", { className: "md-rank", children: top.map((x, i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("i", { children: i + 1 }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: x.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: money(x.total, s.settings.currency) })
-          ] }, x.name)) }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Empty, { title: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0628\u064A\u0639\u0627\u062A", text: "\u0627\u0628\u062F\u0623 \u0628\u064A\u0639 \u0645\u0646 \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0647\u0646\u0627." })
+          top.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ul", { className: "md-rank", children: top.map((x, i) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("i", { children: i + 1 }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: x.name }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(x.total, s.settings.currency) })
+          ] }, x.name)) }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Empty, { title: "\u0644\u0633\u0647 \u0645\u0641\u064A\u0634 \u0645\u0628\u064A\u0639\u0627\u062A", text: "\u0627\u0628\u062F\u0623 \u0628\u064A\u0639 \u0645\u0646 \u0627\u0644\u0643\u0627\u0634\u064A\u0631 \u0648\u0647\u062A\u0644\u0627\u0642\u064A \u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0647\u0646\u0627." })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-two", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0622\u062E\u0631 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("sales"), children: "\u0627\u0644\u0643\u0644" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-two", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "\u0622\u062E\u0631 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("sales"), children: "\u0627\u0644\u0643\u0644" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ul", { className: "md-list", children: s.invoices.slice(0, 5).map((inv) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("b", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ul", { className: "md-list", children: s.invoices.slice(0, 5).map((inv) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("b", { children: [
                 "#",
                 inv.no
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "md-muted", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "md-muted", children: [
                 clock(inv.at),
                 " \xB7 ",
                 inv.lines.length,
                 " \u0635\u0646\u0641"
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-right", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: money(inv.total, s.settings.currency) }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-tag is-" + inv.status, children: inv.status === "paid" ? "\u0645\u062F\u0641\u0648\u0639\u0629" : inv.status === "credit" ? "\u0622\u062C\u0644" : "\u0645\u0631\u062A\u062C\u0639" })
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-right", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(inv.total, s.settings.currency) }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-tag is-" + inv.status, children: inv.status === "paid" ? "\u0645\u062F\u0641\u0648\u0639\u0629" : inv.status === "credit" ? "\u0622\u062C\u0644" : "\u0645\u0631\u062A\u062C\u0639" })
             ] })
           ] }, inv.id)) })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0645\u062D\u062A\u0627\u062C \u062A\u0635\u0631\u0651\u0641" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("stock"), children: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "\u0645\u062D\u062A\u0627\u062C \u062A\u0635\u0631\u0651\u0641" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("stock"), children: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646" })
           ] }),
-          low.length ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("ul", { className: "md-list", children: low.slice(0, 5).map((p) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("li", { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: p.name }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("span", { className: "md-muted", children: [
+          low.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("ul", { className: "md-list", children: low.slice(0, 5).map((p) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("li", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: p.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "md-muted", children: [
                 "\u0628\u0627\u0642\u064A ",
                 p.qty,
                 " ",
                 p.unit
               ] })
             ] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", onClick: () => add(p.id), children: "\u0636\u064A\u0641 \u0644\u0644\u0633\u0644\u0629" })
-          ] }, p.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Empty, { title: "\u0643\u0644 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0641\u0648\u0642 \u0627\u0644\u062D\u062F", text: "\u0645\u0641\u064A\u0634 \u0635\u0646\u0641 \u0645\u062D\u062A\u0627\u062C \u0637\u0644\u0628 \u0634\u0631\u0627\u0621 \u062F\u0644\u0648\u0642\u062A\u064A." })
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", onClick: () => add(p.id), children: "\u0636\u064A\u0641 \u0644\u0644\u0633\u0644\u0629" })
+          ] }, p.id)) }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Empty, { title: "\u0643\u0644 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0641\u0648\u0642 \u0627\u0644\u062D\u062F", text: "\u0645\u0641\u064A\u0634 \u0635\u0646\u0641 \u0645\u062D\u062A\u0627\u062C \u0637\u0644\u0628 \u0634\u0631\u0627\u0621 \u062F\u0644\u0648\u0642\u062A\u064A." })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("section", { className: "md-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-card-head", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h3", { children: "\u0646\u0641\u0633 \u0627\u0644\u0646\u0638\u0627\u0645 \u0639\u0644\u0649 \u0623\u064A \u0646\u0634\u0627\u0637" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-muted", children: "\u0628\u062F\u0651\u0644 \u0648\u0634\u0648\u0641 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0628\u064A\u062A\u063A\u064A\u0631" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h3", { children: "\u0646\u0641\u0633 \u0627\u0644\u0646\u0638\u0627\u0645 \u0639\u0644\u0649 \u0623\u064A \u0646\u0634\u0627\u0637" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-muted", children: "\u0628\u062F\u0651\u0644 \u0648\u0634\u0648\u0641 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0628\u064A\u062A\u063A\u064A\u0631" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-acts", children: ACTIVITIES.map((a) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Chip, { active: s.activity === a.id, onClick: () => setActivity(a.id), children: a.label }, a.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "md-note", children: "\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u062D\u062F: \u0628\u064A\u0639\u060C \u0645\u062E\u0632\u0648\u0646\u060C \u0645\u0634\u062A\u0631\u064A\u0627\u062A\u060C \u062D\u0633\u0627\u0628\u0627\u062A. \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u063A\u064A\u0631 \u0647\u0648 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u0639\u0645\u0644." })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-acts", children: ACTIVITIES.map((a) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Chip, { active: s.activity === a.id, onClick: () => setActivity(a.id), children: a.label }, a.id)) }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "md-note", children: "\u0627\u0644\u0645\u062D\u0631\u0643 \u0648\u0627\u062D\u062F: \u0628\u064A\u0639\u060C \u0645\u062E\u0632\u0648\u0646\u060C \u0645\u0634\u062A\u0631\u064A\u0627\u062A\u060C \u062D\u0633\u0627\u0628\u0627\u062A. \u0627\u0644\u0644\u064A \u0628\u064A\u062A\u063A\u064A\u0631 \u0647\u0648 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0648\u0633\u064A\u0627\u0633\u0629 \u0627\u0644\u0639\u0645\u0644." })
       ] })
     ] });
   }
   function Shell() {
     const { s, toasts, setActivity } = useApp();
-    const [view, setView] = (0, import_react6.useState)("home");
-    const [actOpen, setActOpen] = (0, import_react6.useState)(false);
-    const [moreOpen, setMoreOpen] = (0, import_react6.useState)(false);
+    const [view, setView] = (0, import_react7.useState)("home");
+    const [actOpen, setActOpen] = (0, import_react7.useState)(false);
+    const [moreOpen, setMoreOpen] = (0, import_react7.useState)(false);
     const shift = s.shifts.find((sh) => !sh.closedAt);
     const t = shiftTotals(s, shift);
     const go = (v) => {
@@ -9268,84 +9355,84 @@
       ...g,
       items: g.items.filter((i) => i.only === "restaurant" ? s.activity === "restaurant" : true)
     }));
-    const body = view === "home" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Home, {}) : view === "register" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(RegisterScreen, {}) : view === "dining" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DiningScreen, {}) : view === "shift" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ShiftScreen, {}) : view === "stock" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(StockScreen, {}) : view === "purchases" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(PurchasesScreen, {}) : view === "clients" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ClientsScreen, {}) : view === "sales" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SalesScreen, {}) : view === "owner" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(OwnerScreen, {}) : view === "roles" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(RolesScreen, {}) : view === "devices" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(DevicesScreen, {}) : view === "pro" ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ProScreen, {}) : /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(SettingsScreen, {});
+    const body = view === "home" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Home, {}) : view === "register" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RegisterScreen, {}) : view === "dining" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(DiningScreen, {}) : view === "shift" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ShiftScreen, {}) : view === "stock" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(StockScreen, {}) : view === "purchases" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PurchasesScreen, {}) : view === "clients" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ClientsScreen, {}) : view === "sales" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SalesScreen, {}) : view === "assistant" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(AssistantScreen, {}) : view === "owner" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(OwnerScreen, {}) : view === "roles" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(RolesScreen, {}) : view === "devices" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(DevicesScreen, {}) : view === "pro" ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ProScreen, {}) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(SettingsScreen, {});
     const act = ACTIVITIES.find((a) => a.id === s.activity);
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(ViewCtx.Provider, { value: { view, go }, children: /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-window", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("aside", { className: "md-side", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-brand", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-brand-dot" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: "\u0645\u062F\u0627\u0631" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-brand-tag", children: "POS" })
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(ViewCtx.Provider, { value: { view, go }, children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-window", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("aside", { className: "md-side", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-brand", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-brand-dot" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: "\u0645\u062F\u0627\u0631" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-brand-tag", children: "POS" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-actbtn", onClick: () => setActOpen(true), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: act.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("small", { children: "\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u0646\u0634\u0627\u0637" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-actbtn", onClick: () => setActOpen(true), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: act.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("small", { children: "\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u0646\u0634\u0627\u0637" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("nav", { className: "md-nav", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-navitem" + (view === "home" ? " is-active" : ""), onClick: () => go("home"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M4 11l8-7 8 7v9H4z" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0644\u0648\u062D\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("nav", { className: "md-nav", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-navitem" + (view === "home" ? " is-active" : ""), onClick: () => go("home"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M4 11l8-7 8 7v9H4z" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0644\u0648\u062D\u0629" })
           ] }),
-          nav.map((g) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-navgroup", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-navlabel", children: g.label }),
-            g.items.map((i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-navitem" + (view === i.id ? " is-active" : ""), onClick: () => go(i.id), children: [
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: i.icon }),
-              /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: i.label })
+          nav.map((g) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-navgroup", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-navlabel", children: g.label }),
+            g.items.map((i) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-navitem" + (view === i.id ? " is-active" : ""), onClick: () => go(i.id), children: [
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: i.icon }),
+              /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: i.label })
             ] }, i.id))
           ] }, g.label))
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-side-shift" + (shift ? " is-open" : ""), children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-muted", children: shift ? "\u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629" : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: money(t.expected, s.settings.currency) }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("shift"), children: shift ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0648\u0631\u062F\u064A\u0629" : "\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-side-shift" + (shift ? " is-open" : ""), children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-muted", children: shift ? "\u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629" : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(t.expected, s.settings.currency) }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", variant: "ghost", onClick: () => go("shift"), children: shift ? "\u0625\u062F\u0627\u0631\u0629 \u0627\u0644\u0648\u0631\u062F\u064A\u0629" : "\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629" })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-main", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-top", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-top-left", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h1", { children: TITLES[view] }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-shiftchip" + (shift ? " is-open" : ""), children: shift ? "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629 \xB7 " + clock(shift.openedAt) : "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0645\u0642\u0641\u0648\u0644\u0629" })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-main", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-top-left", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h1", { children: TITLES[view] }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-shiftchip" + (shift ? " is-open" : ""), children: shift ? "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629 \xB7 " + clock(shift.openedAt) : "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0645\u0642\u0641\u0648\u0644\u0629" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-top-right", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", onClick: () => setActOpen(true), children: act.label }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Btn, { size: "sm", variant: "primary", onClick: () => go("register"), children: "\u0628\u064A\u0639 \u062C\u062F\u064A\u062F" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-top-right", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", onClick: () => setActOpen(true), children: act.label }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { size: "sm", variant: "primary", onClick: () => go("register"), children: "\u0628\u064A\u0639 \u062C\u062F\u064A\u062F" })
           ] })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-content", children: body }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("nav", { className: "md-bottom", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-bn" + (view === "home" ? " is-active" : ""), onClick: () => go("home"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M4 11l8-7 8 7v9H4z" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0644\u0648\u062D\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-content", children: body }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("nav", { className: "md-bottom", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-bn" + (view === "home" ? " is-active" : ""), onClick: () => go("home"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M4 11l8-7 8 7v9H4z" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0644\u0648\u062D\u0629" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-bn" + (view === "register" ? " is-active" : ""), onClick: () => go("register"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M3 7h18v10H3z M7 7V5h10v2" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0643\u0627\u0634\u064A\u0631" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-bn" + (view === "register" ? " is-active" : ""), onClick: () => go("register"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M3 7h18v10H3z M7 7V5h10v2" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0643\u0627\u0634\u064A\u0631" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-bn" + (view === "stock" ? " is-active" : ""), onClick: () => go("stock"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M3 8l9-4 9 4-9 4z M3 8v8l9 4 9-4V8" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-bn" + (view === "stock" ? " is-active" : ""), onClick: () => go("stock"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M3 8l9-4 9 4-9 4z M3 8v8l9 4 9-4V8" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0645\u062E\u0632\u0648\u0646" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-bn" + (view === "sales" ? " is-active" : ""), onClick: () => go("sales"), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M6 3h12v18l-3-2-3 2-3-2-3 2z" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-bn" + (view === "sales" ? " is-active" : ""), onClick: () => go("sales"), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M6 3h12v18l-3-2-3 2-3-2-3 2z" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" })
           ] }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-bn" + (moreOpen ? " is-active" : ""), onClick: () => setMoreOpen(true), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Icon, { d: "M4 7h16 M4 12h16 M4 17h16" }),
-            /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: "\u0627\u0644\u0645\u0632\u064A\u062F" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-bn" + (moreOpen ? " is-active" : ""), onClick: () => setMoreOpen(true), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Icon, { d: "M4 7h16 M4 12h16 M4 17h16" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0627\u0644\u0645\u0632\u064A\u062F" })
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)(Sheet, { open: actOpen, title: "\u0646\u0634\u0627\u0637\u0643 \u0625\u064A\u0647\u061F", sub: "\u0646\u0641\u0633 \u0627\u0644\u0646\u0638\u0627\u0645 \u2014 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0628\u064A\u062A\u063A\u064A\u0631\u0648\u0627 \u0639\u0644\u0649 \u0646\u0634\u0627\u0637\u0643", onClose: () => setActOpen(false), children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-actgrid", children: ACTIVITIES.map((a) => /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("button", { type: "button", className: "md-actcard" + (s.activity === a.id ? " is-active" : ""), onClick: () => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(Sheet, { open: actOpen, title: "\u0646\u0634\u0627\u0637\u0643 \u0625\u064A\u0647\u061F", sub: "\u0646\u0641\u0633 \u0627\u0644\u0646\u0638\u0627\u0645 \u2014 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621 \u0628\u064A\u062A\u063A\u064A\u0631\u0648\u0627 \u0639\u0644\u0649 \u0646\u0634\u0627\u0637\u0643", onClose: () => setActOpen(false), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-actgrid", children: ACTIVITIES.map((a) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-actcard" + (s.activity === a.id ? " is-active" : ""), onClick: () => {
           setActivity(a.id);
           setActOpen(false);
         }, children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("b", { children: a.label }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { children: s.activity === a.id ? "\u0645\u062E\u062A\u0627\u0631 \u062D\u0627\u0644\u064A\u064B\u0627" : "\u0628\u062F\u0651\u0644 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C" })
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: a.label }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: s.activity === a.id ? "\u0645\u062E\u062A\u0627\u0631 \u062D\u0627\u0644\u064A\u064B\u0627" : "\u0628\u062F\u0651\u0644 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C" })
         ] }, a.id)) }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { className: "md-note", children: "\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u0646\u0634\u0627\u0637 \u0628\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u062C\u062F\u064A\u062F \u0639\u0634\u0627\u0646 \u062A\u0634\u0648\u0641\u0647 \u0645\u0646 \u0623\u0648\u0644 \u0634\u0627\u0634\u0629." })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { className: "md-note", children: "\u062A\u0628\u062F\u064A\u0644 \u0627\u0644\u0646\u0634\u0627\u0637 \u0628\u064A\u0631\u062C\u0651\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0644\u0646\u0634\u0627\u0637 \u0627\u0644\u062C\u062F\u064A\u062F \u0639\u0634\u0627\u0646 \u062A\u0634\u0648\u0641\u0647 \u0645\u0646 \u0623\u0648\u0644 \u0634\u0627\u0634\u0629." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Sheet, { open: moreOpen, title: "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645", onClose: () => setMoreOpen(false), children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-moregrid", children: (() => {
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Sheet, { open: moreOpen, title: "\u0643\u0644 \u0627\u0644\u0623\u0642\u0633\u0627\u0645", onClose: () => setMoreOpen(false), children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-moregrid", children: (() => {
         const all = GROUPS.flatMap((g) => g.items);
         const seen = /* @__PURE__ */ new Set();
         return all.filter((i) => {
@@ -9353,27 +9440,27 @@
           seen.add(i.id);
           if (i.only === "restaurant" && s.activity !== "restaurant") return false;
           return true;
-        }).map((i) => /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("button", { type: "button", className: "md-moreitem", onClick: () => go(i.id), children: i.label }, i.id));
+        }).map((i) => /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("button", { type: "button", className: "md-moreitem", onClick: () => go(i.id), children: i.label }, i.id));
       })() }) }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Toasts, { items: toasts })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Toasts, { items: toasts })
     ] }) });
   }
   function App() {
-    return /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { className: "md-page", dir: "rtl", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("header", { className: "md-pagehead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("h1", { children: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637" }),
-          /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("p", { children: "\u0646\u0638\u0627\u0645 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637: \u0628\u064A\u0639 \u0648\u0648\u0631\u062F\u064A\u0627\u062A \u0648\u0645\u062E\u0632\u0648\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0639\u0645\u0644\u0627\u0621 \u0648\u062A\u0642\u0627\u0631\u064A\u0631. \u0643\u0644 \u0631\u0642\u0645 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u064A\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627\u060C \u0648\u0643\u0644 \u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644 \u0648\u062A\u0641\u062A\u062D." })
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-page", dir: "rtl", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-pagehead", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h1", { children: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "\u0646\u0638\u0627\u0645 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637: \u0628\u064A\u0639 \u0648\u0648\u0631\u062F\u064A\u0627\u062A \u0648\u0645\u062E\u0632\u0648\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0639\u0645\u0644\u0627\u0621 \u0648\u062A\u0642\u0627\u0631\u064A\u0631. \u0643\u0644 \u0631\u0642\u0645 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u064A\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627\u060C \u0648\u0643\u0644 \u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644 \u0648\u062A\u0641\u062A\u062D." })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("span", { className: "md-badge", children: "\u062A\u062C\u0631\u0628\u0629 \u062A\u0641\u0627\u0639\u0644\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-badge", children: "\u062A\u062C\u0631\u0628\u0629 \u062A\u0641\u0627\u0639\u0644\u064A\u0629" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(StoreProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Shell, {}) })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(StoreProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Shell, {}) })
     ] });
   }
 
   // src/main.tsx
-  var import_jsx_runtime7 = __toESM(require_jsx_runtime());
-  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime7.jsx)(App, {}));
+  var import_jsx_runtime8 = __toESM(require_jsx_runtime());
+  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)(App, {}));
 })();
 /*! Bundled license information:
 
