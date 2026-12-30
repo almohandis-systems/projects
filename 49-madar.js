@@ -7467,7 +7467,7 @@
     });
     return {
       activity,
-      settings: { currency: "\u062C.\u0645", tax: 0, receiptHeader: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629", pro: false },
+      settings: { currency: "\u062C.\u0645", tax: 0, receiptHeader: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629", storeName: "\u0645\u062F\u0627\u0631", pro: false },
       products,
       invoices,
       shifts: [shift],
@@ -7497,12 +7497,17 @@
     return ctx;
   }
   var MADAR_KEY = "madar.state.v1";
+  function storeName2(s) {
+    const st = s.settings || {};
+    return String(st.storeName || st.receiptHeader || "\u0645\u062F\u0627\u0631").trim() || "\u0645\u062F\u0627\u0631";
+  }
   function madarLoad() {
     try {
       const raw = localStorage.getItem(MADAR_KEY);
       if (!raw) return null;
       const o = JSON.parse(raw);
       if (!o || typeof o !== "object" || !Array.isArray(o.products)) return null;
+      if (o.settings && !o.settings.storeName) o.settings.storeName = o.settings.receiptHeader || "\u0645\u062F\u0627\u0631";
       return o;
     } catch (e) {
       return null;
@@ -7951,7 +7956,7 @@
         footer: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(import_jsx_runtime3.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Btn, { variant: "primary", block: true, onClick: onClose, children: "\u062A\u0645\u0627\u0645\u060C \u0641\u0627\u062A\u0648\u0631\u0629 \u062C\u062F\u064A\u062F\u0629" }) }),
         children: inv ? /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-receipt", children: [
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-receipt-head", children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: s.settings.receiptHeader }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: storeName2(s) }),
             /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { children: [
               dayLabel(inv.at),
               " \xB7 ",
@@ -9048,6 +9053,7 @@
   function SettingsScreen() {
     const { s, patchSettings, setActivity, resetDemo } = useApp();
     const cur = s.settings.currency;
+    const [storeNm, setStoreNm] = (0, import_react5.useState)(s.settings.storeName || s.settings.receiptHeader || "\u0645\u062F\u0627\u0631");
     const [header, setHeader] = (0, import_react5.useState)(s.settings.receiptHeader);
     const [tax, setTax] = (0, import_react5.useState)(String(s.settings.tax));
     return /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-stack", children: [
@@ -9057,6 +9063,12 @@
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "md-muted", children: "\u0628\u064A\u063A\u064A\u0651\u0631 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0623\u0633\u0645\u0627\u0621" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-acts", children: ACTIVITIES.map((a) => /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Chip, { active: s.activity === a.id, onClick: () => setActivity(a.id), children: a.label }, a.id)) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0627\u0633\u0645 \u0627\u0644\u0646\u0634\u0627\u0637" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-formrow", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Field, { label: "\u0627\u0633\u0645 \u0627\u0644\u0646\u0634\u0627\u0637 (\u0628\u064A\u0638\u0647\u0631 \u0641\u0649 \u0643\u0644 \u062D\u0627\u062C\u0629)", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Input, { value: storeNm, onChange: (e) => setStoreNm(e.target.value) }) }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "primary", onClick: () => patchSettings({ storeName: storeNm.trim() || "\u0645\u062F\u0627\u0631", receiptHeader: header || storeNm.trim() || "\u0645\u062F\u0627\u0631", tax: Number(tax) || 0 }), children: "\u062D\u0641\u0638 \u0627\u0633\u0645 \u0627\u0644\u0646\u0634\u0627\u0637" }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\u0627\u0644\u0627\u0633\u0645 \u062F\u0647 \u0628\u064A\u0638\u0647\u0631 \u0641\u0649 \u0627\u0644\u0647\u064A\u062F\u0631 \u0648\u0627\u0644\u0642\u0648\u0627\u0626\u0645 \u0648\u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0648\u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0635\u0641\u062D\u0629 \u0648\u0631\u062F\u0648\u062F \u0627\u0644\u0645\u0633\u0627\u0639\u062F." })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629" }) }),
@@ -9086,7 +9098,7 @@
   function AssistantScreen() {
     const { s } = useApp();
     const [msgs, setMsgs] = (0, import_react6.useState)([
-      { role: "assistant", text: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643. \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0645\u062F\u0627\u0631 \u2014 \u0627\u0633\u0623\u0644\u0646\u0649 \u0639\u0646 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0623\u0648 \u0642\u0648\u0644\u0649 \xAB\u0625\u064A\u0647 \u0627\u0644\u0644\u0649 \u0646\u0627\u0642\u0635 \u0639\u0646\u062F\u0649\u061F\xBB." }
+      { role: "assistant", text: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643. \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0646\u0634\u0627\u0637 \u2014 \u0627\u0633\u0623\u0644\u0646\u0649 \u0639\u0646 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0623\u0648 \u0642\u0648\u0644\u0649 \xAB\u0625\u064A\u0647 \u0627\u0644\u0644\u0649 \u0646\u0627\u0642\u0635 \u0639\u0646\u062F\u0649\u061F\xBB." }
     ]);
     const [text, setText] = (0, import_react6.useState)("");
     const [busy, setBusy] = (0, import_react6.useState)(false);
@@ -9119,7 +9131,7 @@
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             app: "madar",
-            store: { name: s.settings.storeName || "\u0627\u0644\u0646\u0634\u0627\u0637" },
+            store: { name: storeName2(s) },
             catalog,
             knowledge,
             messages: next.slice(-8).map((m) => ({ role: m.role, content: m.text }))
@@ -9361,7 +9373,7 @@
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("aside", { className: "md-side", children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-brand", children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-brand-dot" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: "\u0645\u062F\u0627\u0631" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: storeName(s) }),
           /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-brand-tag", children: "POS" })
         ] }),
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-actbtn", onClick: () => setActOpen(true), children: [
@@ -9445,17 +9457,31 @@
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Toasts, { items: toasts })
     ] }) });
   }
-  function App() {
-    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-page", dir: "rtl", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-pagehead", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h1", { children: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "\u0646\u0638\u0627\u0645 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637: \u0628\u064A\u0639 \u0648\u0648\u0631\u062F\u064A\u0627\u062A \u0648\u0645\u062E\u0632\u0648\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0639\u0645\u0644\u0627\u0621 \u0648\u062A\u0642\u0627\u0631\u064A\u0631. \u0643\u0644 \u0631\u0642\u0645 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u064A\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627\u060C \u0648\u0643\u0644 \u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644 \u0648\u062A\u0641\u062A\u062D." })
+  function PageHead() {
+    const { s } = useApp();
+    const name = storeName(s);
+    import_react7.default.useEffect(() => {
+      try {
+        document.title = name + " \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629";
+      } catch (e) {
+      }
+    }, [name]);
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-pagehead", children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("h1", { children: [
+          name,
+          " \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637"
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-badge", children: "\u062A\u062C\u0631\u0628\u0629 \u062A\u0641\u0627\u0639\u0644\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: "\u0646\u0638\u0627\u0645 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637: \u0628\u064A\u0639 \u0648\u0648\u0631\u062F\u064A\u0627\u062A \u0648\u0645\u062E\u0632\u0648\u0646 \u0648\u0645\u0634\u062A\u0631\u064A\u0627\u062A \u0648\u0639\u0645\u0644\u0627\u0621 \u0648\u062A\u0642\u0627\u0631\u064A\u0631. \u0643\u0644 \u0631\u0642\u0645 \u0645\u062D\u0633\u0648\u0628 \u0645\u0646 \u0627\u0644\u0639\u0645\u0644\u064A\u0627\u062A \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647\u0627\u060C \u0648\u0643\u0644 \u062A\u0639\u062F\u064A\u0644 \u0628\u064A\u062A\u062D\u0641\u0638 \u0639\u0644\u0649 \u062C\u0647\u0627\u0632\u0643 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0648\u064A\u0641\u0636\u0644 \u0645\u0648\u062C\u0648\u062F \u0628\u0639\u062F \u0645\u0627 \u062A\u0642\u0641\u0644 \u0648\u062A\u0641\u062A\u062D." })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(StoreProvider, { children: /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Shell, {}) })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-badge", children: "\u062A\u062C\u0631\u0628\u0629 \u062A\u0641\u0627\u0639\u0644\u064A\u0629" })
     ] });
+  }
+  function App() {
+    return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-page", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(StoreProvider, { children: [
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PageHead, {}),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Shell, {})
+    ] }) });
   }
 
   // src/main.tsx

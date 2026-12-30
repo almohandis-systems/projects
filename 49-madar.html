@@ -42,6 +42,21 @@
   if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone){ btn.style.display='none'; }
   else { setTimeout(function(){ btn.classList.add('show'); }, 1500); }
   if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('49-madar-sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){ try{r.update();}catch(e){} }).catch(function(){}); }); }
+
+  function pushManifest(){
+    try{
+      var st = JSON.parse(localStorage.getItem('madar.state.v1')||'{}');
+      var nm = (st.settings && (st.settings.storeName || st.settings.receiptHeader)) || 'مدار';
+      var m = {name: nm + ' — كاشير وإدارة', short_name: nm, start_url:'./49-madar.html', scope:'./', id:'./49-madar.html',
+        display:'standalone', background_color:'#ffffff', theme_color:'#12161C', lang:'ar', dir:'rtl', orientation:'portrait',
+        icons:[{src:'49-madar-icon-192.png',sizes:'192x192',type:'image/png',purpose:'any maskable'},
+               {src:'49-madar-icon-512.png',sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+      if(window.__lastManName!==nm){ window.__lastManName=nm; var l=document.querySelector('link[rel=manifest]'); if(l) l.setAttribute('href','49-madar-manifest.json?n='+encodeURIComponent(nm)); }
+      if(navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.controller.postMessage({type:'manifest', json:m});
+    }catch(e){}
+  }
+  window.addEventListener('load', pushManifest);
+  setInterval(pushManifest, 5000);
 })();
 </script>
 <script type="module" src="./49-madar.js"></script></body></html>
