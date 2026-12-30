@@ -3028,14 +3028,22 @@ window.SIM_AUDIO = {
     tts(text, done);
   }
 
+  const BRAIN = 'https://almohandis-app-brain.almohandissystems.workers.dev';
   function askLLM(userText) {
     return new Promise((resolve) => {
-      if (!window.SALMA_LLM_URL) { resolve(null); return; }
-      const body = JSON.stringify({ message: userText, history: LIVE.turns.slice(-8), ctx: LIVE.ctx,
-        catalog: (state.faqs || []).map((f) => f.q + ': ' + f.a) });
-      fetch(window.SALMA_LLM_URL, { method: 'POST', headers: { 'content-type': 'application/json' }, body: body })
-        .then((r) => r.json()).then((j) => resolve(j && j.reply ? j.reply : null))
-        .catch(() => resolve(null));
+      const knowledge = (state.faqs || []).map((f) => f.q + ': ' + f.a);
+      const s = state.settings || {};
+      knowledge.unshift('المطعم: ' + (s.client || 'المطعم') + ' — فرع ' + (s.branch || '') + ' — المواعيد: ' + (s.hours || '') + ' — الموظفة: ' + (s.brand || 'مرحبا'));
+      if (LIVE.ctx && Object.keys(LIVE.ctx).length) knowledge.push('بيانات المكالمة لحد دلوقتى: ' + JSON.stringify(LIVE.ctx));
+      const msgs = LIVE.turns.slice(-8).map((x) => ({ role: x.role === 'user' ? 'user' : 'assistant', content: String(x.content || '') }));
+      msgs.push({ role: 'user', content: String(userText) });
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 15000);
+      fetch(BRAIN + '/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctl.signal,
+        body: JSON.stringify({ app: 'marhaba', store: { name: s.client || 'المطعم' }, catalog: [], knowledge: knowledge, messages: msgs }) })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { clearTimeout(to); resolve(j && j.reply ? String(j.reply) : null); })
+        .catch(() => { clearTimeout(to); resolve(null); });
     });
   }
 
@@ -3107,7 +3115,7 @@ window.SIM_AUDIO = {
     const dot = document.getElementById('liveDot');
     const vm = document.getElementById('voiceMode');
 
-    if (vm) vm.textContent = window.SALMA_LLM_URL ? 'الردود من العقل السحابى + صوت' : 'الردود من معرفة المطعم محلياً + صوت المتصفح';
+    if (vm) vm.textContent = 'الردود من العقل السحابى (Worker) + صوت المتصفح';
     if (!SR && vm) vm.textContent += ' • التعرف على الكلام مش مدعوم فى المتصفح ده — استخدم الكتابة';
 
     function begin() {
