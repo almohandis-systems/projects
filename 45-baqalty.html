@@ -3769,7 +3769,7 @@ window.DATA.lights = [
 
   // شريط التنقل السفلى: pushState + حدث hashchange يدوى (من غير حلقة ترجيع للرئيسية)
   document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('#tabbar [data-nav]') : null;
+    var t = e.target && e.target.closest ? e.target.closest('[data-nav]') : null;
     if (!t) return;
     var h = '#/' + t.dataset.nav;
     if (location.hash === h) { try { render(); } catch (err) {} return; }
