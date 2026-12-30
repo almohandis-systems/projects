@@ -4249,6 +4249,74 @@ window.DATA.lights = [
   function setPath(obj, path, val) { const parts = path.split('.'); let o = obj; for (let i = 0; i < parts.length - 1; i++) o = o[parts[i]]; o[parts[parts.length - 1]] = val; }
 
   /* ---------------- لوحة المالك ---------------- */
+  /* ---------------- الحفظ على السيرفر (عقل التطبيق) ---------------- */
+  const SRV = 'https://almohandis-app-brain.almohandissystems.workers.dev';
+  const SRV_APP = 'baqalty';
+  const SRV_PASS_KEY = 'baqalty.ownerpass';
+  function srvPass() { try { return localStorage.getItem(SRV_PASS_KEY) || ''; } catch (e) { return ''; } }
+  function srvSetPass(p) { try { if (p) localStorage.setItem(SRV_PASS_KEY, p); else localStorage.removeItem(SRV_PASS_KEY); } catch (e) {} }
+  function srvPayload() {
+    return { app: SRV_APP, settings: {
+      store: { name: (D.brand && D.brand.name) || 'المتجر' },
+      brand: D.brand, hero: D.hero, content: state.content,
+      products: D.products, categories: D.categories, addresses: D.addresses,
+      themeId: state.themeId, light: state.light, savedAt: new Date().toISOString()
+    } };
+  }
+  async function srvPush(pass) {
+    const p = pass || srvPass();
+    if (!p) return { ok: false, code: 0 };
+    try {
+      const r = await fetch(SRV + '/settings', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-pass': p }, body: JSON.stringify(srvPayload()) });
+      if (r.status === 200) return { ok: true, code: 200 };
+      if (r.status === 429) return { ok: false, code: 429 };
+      if (r.status === 401) { srvSetPass(''); return { ok: false, code: 401 }; }
+      return { ok: false, code: r.status };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  function srvPaint() {
+    const st = document.getElementById('srvState'), h = document.getElementById('srvHint'), f = document.getElementById('srvForm'), off = document.getElementById('srvOff');
+    if (!st) return;
+    const on = !!srvPass();
+    st.textContent = on ? 'متوصل ✓' : 'مش متوصل';
+    st.className = 'pill' + (on ? ' ok' : '');
+    if (h) h.textContent = on ? 'أى تعديل بيتحفظ على السيرفر وبيظهر على كل الأجهزة.' : 'اكتب كلمة سر المالك (6 أرقام) مرة واحدة، وبعدها أى تعديل بيتحفظ على السيرفر وبيظهر على كل الأجهزة.';
+    if (f) f.style.display = on ? 'none' : 'flex';
+    if (off) off.style.display = on ? 'inline-flex' : 'none';
+  }
+  async function srvConnect() {
+    const inp = document.getElementById('ownerPass');
+    const v = ((inp && inp.value) || '').trim();
+    if (!/^[0-9]{4,}$/.test(v)) { A.toast('كلمة السر أرقام بس'); return; }
+    const res = await srvPush(v);
+    if (res.ok) { srvSetPass(v); A.toast('اتوصل ✓ التعديلات بقت بتتحفظ على السيرفر'); }
+    else if (res.code === 401) A.toast('كلمة السر غلط — جرّب تانى');
+    else if (res.code === 429) A.toast('مقفول 15 دقيقة بعد محاولات غلط كتير');
+    else A.toast('السيرفر مش متاح دلوقتى — هنحفظ على الجهاز');
+    if (inp) inp.value = '';
+    srvPaint();
+  }
+  async function srvPull() {
+    try {
+      const r = await fetch(SRV + '/settings?app=' + SRV_APP);
+      if (!r.ok) return;
+      const j = await r.json();
+      const s = j && j.settings;
+      if (!s) return;
+      if (Array.isArray(s.products) && s.products.length) D.products = s.products;
+      if (s.brand) Object.assign(D.brand, s.brand);
+      if (s.hero) Object.assign(D.hero, s.hero);
+      if (s.content) state.content = s.content;
+      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = s.addresses;
+      if (s.themeId) state.themeId = s.themeId;
+      if (s.light) state.light = s.light;
+      if (typeof render === 'function') render();
+    } catch (e) {}
+  }
+  setTimeout(srvPull, 900);
+  setTimeout(srvPaint, 1000);
+  document.addEventListener('click', function () { setTimeout(srvPaint, 80); }, true);
+
   function ownerView() {
     const v = vars();
     const tabs = [['store', 'المتجر والنصوص'], ['theme', 'الثيم والألوان'], ['light', 'الإضاءة'], ['products', 'المنتجات'], ['addr', 'العناوين'], ['invoices', 'فواتير العملاء'], ['json', 'البيانات']];
@@ -4257,6 +4325,16 @@ window.DATA.lights = [
       '<div class="hint" style="margin:4px 0 0">كل حاجة هنا بتتطبق على المتجر فوراً وبتتحفظ على الجهاز.</div></div>' +
       '<span class="pill ok">تحكم كامل</span></div></div>' +
       '<div class="owner-bar"><button class="btn lime" data-ctl="save-all">حفظ التغييرات</button><button class="btn ghost" data-ctl="back">رجوع</button><span class="tiny" id="saveHint">بيتسجل تلقائى على الجهاز ده</span></div>' +
+      '<div class="ctl-card" id="srvCard" style="margin:10px 0">' +
+      '<div class="row" style="justify-content:space-between;gap:10px;align-items:center">' +
+      '<div style="flex:1"><div style="font-weight:800;font-size:13px">حفظ على السيرفر</div>' +
+      '<div class="tiny" id="srvHint">اكتب كلمة سر المالك (6 أرقام) مرة واحدة، وبعدها أى تعديل بيتحفظ على السيرفر وبيظهر على كل الأجهزة.</div></div>' +
+      '<span class="pill" id="srvState">مش متوصل</span></div>' +
+      '<div class="row" id="srvForm" style="margin-top:10px;gap:8px;display:flex">' +
+      '<input class="inp" id="ownerPass" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة سر المالك (6 أرقام)" style="flex:1">' +
+      '<button class="btn lime sm" data-ctl="srv-connect">ربط</button></div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn ghost sm" id="srvOff" data-ctl="srv-off" style="display:none">فصل الحفظ من السيرفر</button></div>' +
+      '</div>' +
       '<div class="ctl-tabs">' + tabs.map(([id, name]) => '<button class="' + (ctl.tab === id ? 'on' : '') + '" data-ctl="tab" data-tab="' + id + '">' + name + '</button>').join('') + '</div>' +
       ownerBody(v) + '</div></div>';
   }
@@ -4442,8 +4520,10 @@ window.DATA.lights = [
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
-      if (a === 'save-all') { A.save(); A.toast('التغييرات اتحفظت على الجهاز ده ✓'); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'اتحفظ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }); return; }
+      if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
+      else if (a === 'srv-connect') { srvConnect(); return; }
+      else if (a === 'srv-off') { srvSetPass(''); A.toast('اتفصل — الحفظ بقى على الجهاز بس'); srvPaint(); return; }
       else if (a === 'tab') { ctl.tab = t.dataset.tab; ctl.editing = null; refresh(); }
       else if (a === 'theme') { S.themeId = t.dataset.v; S.themeVars = {}; A.save(); refresh(); }
       else if (a === 'reset-theme') { S.themeVars = {}; A.save(); refresh(); }
