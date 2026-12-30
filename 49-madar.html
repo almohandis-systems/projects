@@ -1,6 +1,47 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مدار — كاشير وإدارة لكل نشاط</title>
-<link rel="stylesheet" href="./49-madar.css"></head>
+<meta name="theme-color" content="#12161C">
+<link rel="manifest" href="49-madar-manifest.json" />
+<link rel="apple-touch-icon" href="49-madar-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="مدار">
+<link rel="stylesheet" href="./49-madar.css">
+<style id="pwa-style">
+.inst-btn{position:fixed;inset-inline-start:12px;bottom:16px;z-index:70;display:none;align-items:center;gap:8px;
+  background:linear-gradient(120deg,#12161C,#243040);color:#fff;border:0;border-radius:999px;padding:11px 16px;
+  font-family:inherit;font-weight:800;font-size:13px;box-shadow:0 12px 28px rgba(9,18,31,.28);cursor:pointer}
+.inst-btn.show{display:inline-flex}
+.inst-sheet{position:fixed;inset:0;z-index:90;background:rgba(8,12,18,.55);display:none;align-items:flex-end}
+.inst-sheet.show{display:flex}
+.inst-card{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font-family:inherit;direction:rtl;text-align:right}
+.inst-card h3{margin:0 0 6px;font-size:17px}
+.inst-card p{margin:0 0 10px;font-size:13px;color:#4A5A62;line-height:1.8}
+.inst-card button{margin-top:6px;width:100%;background:#12161C;color:#fff;border:0;border-radius:12px;padding:12px;font-weight:800;font-family:inherit}
+</style>
+</head>
 <body style="margin:0;background:#f6f5f2;padding:14px;box-sizing:border-box"><div id="root"></div>
+<button class="inst-btn" id="instBtn">📲 ثبّت التطبيق</button>
+<div class="inst-sheet" id="instSheet"><div class="inst-card">
+  <h3>ثبّت مدار على جهازك</h3>
+  <p id="instHow"></p>
+  <button id="instClose">تمام</button>
+</div></div>
+<script>
+(function(){
+  var btn=document.getElementById('instBtn'), sheet=document.getElementById('instSheet'), how=document.getElementById('instHow');
+  function showHow(){
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    how.textContent = ios ? 'من سفارى: دوس زرار المشاركة ⬆️ تحت، وبعدين «إضافة إلى الشاشة الرئيسية» ثم «إضافة».' : 'من قايمة المتصفح (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+    sheet.classList.add('show');
+  }
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); window.__instDeferred=e; btn.classList.add('show'); });
+  btn.addEventListener('click', function(){ if(window.__instDeferred){ try{ window.__instDeferred.prompt(); }catch(err){} return; } showHow(); });
+  document.getElementById('instClose').addEventListener('click', function(){ sheet.classList.remove('show'); });
+  sheet.addEventListener('click', function(e){ if(e.target===sheet) sheet.classList.remove('show'); });
+  if(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone){ btn.style.display='none'; }
+  else { setTimeout(function(){ btn.classList.add('show'); }, 1500); }
+  if('serviceWorker' in navigator){ window.addEventListener('load', function(){ navigator.serviceWorker.register('49-madar-sw.js',{scope:'./',updateViaCache:'none'}).then(function(r){ try{r.update();}catch(e){} }).catch(function(){}); }); }
+})();
+</script>
 <script type="module" src="./49-madar.js"></script></body></html>
