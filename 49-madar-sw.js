@@ -1,4 +1,4 @@
-const CACHE='49-madar-v29';
+const CACHE='49-madar-v30';
 let MANIFEST=null;
 self.addEventListener('message',e=>{
   const d=e.data||{};

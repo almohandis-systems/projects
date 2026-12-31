@@ -9080,6 +9080,15 @@
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Stat, { label: "\u0631\u0628\u062D \u062A\u0642\u062F\u064A\u0631\u064A", value: money(profit, cur), sub: "\u0628\u0639\u062F \u062A\u0643\u0644\u0641\u0629 \u0627\u0644\u0623\u0635\u0646\u0627\u0641", tone: "up" }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Stat, { label: "\u0622\u062C\u0644 \u062E\u0627\u0631\u062C", value: money(credit, cur) })
       ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h2", { children: "\u0639\u0645\u0644\u0627\u0621 \u0633\u0644\u0645\u0649" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-muted", children: "\u0643\u0644 \u0639\u0645\u064A\u0644 \u0643\u0644\u0651\u0645 \u0633\u0644\u0645\u0649 \u0648\u0633\u0627\u0628 \u0627\u0633\u0645\u0647 \u0623\u0648 \u0631\u0642\u0645\u0647 \u0628\u064A\u062A\u0633\u062C\u0644 \u0647\u0646\u0627 \u0645\u0639 \u0637\u0644\u0628\u0647." }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { style: { display: "flex", gap: 8, margin: "8px 0", flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { id: "mdLeadPass", className: "md-input", type: "password", placeholder: "\u0643\u0644\u0645\u0629 \u0633\u0631 \u0627\u0644\u0645\u0627\u0644\u0643", style: { flex: "1 1 140px" }, defaultValue: (function () { try { return localStorage.getItem("madar.ownerpass") || ""; } catch (e) { return ""; } })() }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("button", { className: "md-btn", type: "button", onClick: function () { if (window.__mdLoadLeads) window.__mdLoadLeads(); }, children: "\u062C\u0644\u0628 \u0639\u0645\u0644\u0627\u0621 \u0633\u0644\u0645\u0649" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { id: "mdLeads", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-muted", children: "\u0627\u0643\u062A\u0628 \u0643\u0644\u0645\u0629 \u0627\u0644\u0633\u0631 \u0648\u0627\u0636\u063A\u0637 \u00AB\u062C\u0644\u0628 \u0639\u0645\u0644\u0627\u0621 \u0633\u0644\u0645\u0649\u00BB." }) })
+      ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-two", children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("header", { className: "md-card-head", children: [

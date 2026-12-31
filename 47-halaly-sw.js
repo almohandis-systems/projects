@@ -1,4 +1,4 @@
-const CACHE='47-halaly-v29';
+const CACHE='47-halaly-v30';
 const OWN='47-halaly-';
 const PAGE='./47-halaly.html';
 const PRECACHE=['./salma-voice.js','./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];

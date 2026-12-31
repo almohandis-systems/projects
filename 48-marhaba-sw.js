@@ -1,4 +1,4 @@
-const CACHE='48-marhaba-v29';
+const CACHE='48-marhaba-v30';
 const OWN='48-marhaba-';
 const PAGE='./48-marhaba.html';
 const PRECACHE=['./salma-voice.js','./48-marhaba.html','./48-marhaba-manifest.json','./48-marhaba-icon-192.png','./48-marhaba-icon-512.png'];

@@ -1,4 +1,4 @@
-const CACHE='46-dawaya-v29';
+const CACHE='46-dawaya-v30';
 const OWN='46-dawaya-';
 const PAGE='./46-dawaya.html';
 const PRECACHE=['./salma-voice.js','./46-dawaya.html','./46-dawaya-manifest.json','./46-dawaya-icon-192.png','./46-dawaya-icon-512.png'];

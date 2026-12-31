@@ -1,4 +1,4 @@
-const CACHE='45-baqalty-v29';
+const CACHE='45-baqalty-v30';
 const OWN='45-baqalty-';
 const PAGE='./45-baqalty.html';
 const PRECACHE=['./salma-voice.js','./45-baqalty.html','./45-baqalty-manifest.json','./45-baqalty-icon-192.png','./45-baqalty-icon-512.png'];
