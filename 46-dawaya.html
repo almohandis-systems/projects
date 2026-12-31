@@ -3982,9 +3982,18 @@ window.DATA.lights = [
     }
     if (t.dataset.rxaccept) {
       const r = (S.rx || []).find((x) => x.id === t.dataset.rxaccept); if (!r || !r.quote) return;
-      const id = 'ORD-' + (3400 + S.orders.length);
-      S.orders.unshift({ id: id, at: 'الآن', total: r.quote.total, stage: 0, addr: 'المعادى، القاهرة', payment: 'كاش عند الاستلام', rx: true, items: r.quote.items });
-      r.status = 'مقبولة'; A.save(); A.toast('اتحولت لطلب ' + id); location.hash = '#/invoice/' + id; return;
+      const id = 'ORD-' + String(Date.now()).slice(-6);
+      const order = { id: id, at: 'الآن', total: r.quote.total, stage: 0, addr: (A.D.addresses[0] || {}).label || 'المعادى، القاهرة', mode: (A.D.modes[0] || {}).label || 'توصيل', cust: (S.cust || {}), payment: 'كاش عند الاستلام', rx: true, rxId: r.id, items: r.quote.items };
+      const okLocal = function () { S.orders.unshift(order); r.status = 'مقبولة'; A.save(); A.toast('اتحولت لطلب ' + id); location.hash = '#/invoice/' + id; };
+      if (!window.__ORD) { okLocal(); return; }
+      A.toast('بنبعت الطلب للمحل…');
+      window.__ORD.send(order).then(function (res) {
+        if (res && res.ok) { okLocal(); return; }
+        order.stage = -1; S.orders.unshift(order); r.status = 'مقبولة'; A.save();
+        A.toast('الطلب ما وصلش للمحل — السلة لسه معاك');
+        location.hash = '#/order/' + id;
+      }).catch(function () { order.stage = -1; S.orders.unshift(order); A.save(); location.hash = '#/order/' + id; });
+      return;
     }
     if (t.dataset.place) { A.placeOrder(document.querySelector('#payRow .chip.on') ? document.querySelector('#payRow .chip.on').textContent : 'كاش عند الاستلام'); return; }
     if (t.dataset.retry) {
