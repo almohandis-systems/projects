@@ -7288,6 +7288,85 @@
 
   // src/store.tsx
   var import_react = __toESM(require_react());
+
+  // src/sync.ts
+  var SRV = "https://almohandis-app-brain.almohandissystems.workers.dev";
+  var KEY = "madar.syncq";
+  var APP = "madar";
+  function readQ() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+  function writeQ(q) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(q.slice(0, 500)));
+    } catch (e) {
+    }
+  }
+  var busy = false;
+  function pendingCount() {
+    return readQ().length;
+  }
+  function queueSale(inv) {
+    if (!inv || !inv.id) return;
+    const q = readQ();
+    if (!q.some((x) => x && x.id === inv.id)) {
+      q.unshift(inv);
+      writeQ(q);
+    }
+    setTimeout(() => {
+      void syncNow();
+    }, 300);
+  }
+  async function syncNow() {
+    if (busy) return { sent: 0, left: pendingCount() };
+    busy = true;
+    let sent = 0;
+    try {
+      let q = readQ();
+      for (const inv of q.slice(0)) {
+        try {
+          const r = await fetch(SRV + "/sale", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ app: APP, sale: inv })
+          });
+          if (!r.ok) break;
+          sent++;
+          q = q.filter((x) => !x || x.id !== inv.id);
+          writeQ(q);
+        } catch (e) {
+          break;
+        }
+      }
+    } finally {
+      busy = false;
+    }
+    return { sent, left: pendingCount() };
+  }
+  var started = false;
+  function startSyncLoop() {
+    if (started) return;
+    started = true;
+    try {
+      window.addEventListener("online", () => {
+        setTimeout(() => {
+          void syncNow();
+        }, 800);
+      });
+    } catch (e) {
+    }
+    setInterval(() => {
+      if (readQ().length) void syncNow();
+    }, 2e4);
+  }
+
+  // src/store.tsx
   var import_jsx_runtime = __toESM(require_jsx_runtime());
   var ACTIVITIES = [
     { id: "restaurant", label: "\u0645\u0637\u0639\u0645", short: "\u0645\u0637\u0639\u0645", noun: "\u0637\u0627\u0648\u0644\u0629" },
@@ -7632,6 +7711,12 @@
           tableId: void 0
         };
       });
+      if (made) {
+        try {
+          queueSale(made);
+        } catch (e) {
+        }
+      }
       return made;
     }, [set, toast]);
     const hold = (0, import_react.useCallback)((label) => {
@@ -7821,6 +7906,12 @@
           tables: st.tables.map((t) => t.id === tableId ? { ...t, lines: [] } : t)
         };
       });
+      if (made) {
+        try {
+          queueSale(made);
+        } catch (e) {
+        }
+      }
       return made;
     }, [toast]);
     const value = (0, import_react.useMemo)(() => ({
@@ -9150,6 +9241,11 @@
   function SettingsScreen() {
     const { s, patchSettings, setActivity, resetDemo, startFresh, exportData, importData, toast } = useApp();
     const cur = s.settings.currency;
+    const [pend, setPend] = (0, import_react5.useState)(pendingCount());
+    (0, import_react5.useEffect)(() => {
+      const t = setInterval(() => setPend(pendingCount()), 4e3);
+      return () => clearInterval(t);
+    }, []);
     const [storeNm, setStoreNm] = (0, import_react5.useState)(s.settings.storeName || s.settings.receiptHeader || "\u0645\u062F\u0627\u0631");
     const [header, setHeader] = (0, import_react5.useState)(s.settings.receiptHeader);
     const [tax, setTax] = (0, import_react5.useState)(String(s.settings.tax));
@@ -9179,6 +9275,21 @@
           cur,
           ". \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0628\u062A\u0637\u0628\u0639 \u0627\u0644\u0627\u0633\u0645 \u062F\u0647 \u0641\u0648\u0642."
         ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("header", { className: "md-card-head", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0645\u0632\u0627\u0645\u0646\u0629 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "md-muted", children: [
+            pend,
+            " \u0641\u0649 \u0627\u0644\u0627\u0646\u062A\u0638\u0627\u0631"
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\u0643\u0644 \u0641\u0627\u062A\u0648\u0631\u0629 \u0628\u062A\u062A\u0633\u062C\u0644 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0649 \u0646\u0641\u0633 \u0627\u0644\u0644\u062D\u0638\u0629\u060C \u0648\u0627\u0644\u0631\u0641\u0639 \u0644\u0644\u0633\u064A\u0631\u0641\u0631 \u0628\u064A\u062D\u0635\u0644 \u0641\u0649 \u0627\u0644\u062E\u0644\u0641\u064A\u0629. \u0627\u0644\u0628\u064A\u0639 \u0645\u0634 \u0628\u064A\u0633\u062A\u0646\u0649 \u0627\u0644\u0646\u062A\u060C \u0648\u0644\u0648 \u0627\u0644\u0646\u062A \u0642\u0637\u0639 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0628\u062A\u062A\u0631\u0641\u0639 \u0644\u0648\u062D\u062F\u0647\u0627 \u0644\u0645\u0627 \u064A\u0631\u062C\u0639." }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "primary", onClick: async () => {
+          const r = await syncNow();
+          setPend(r.left);
+          toast(r.left === 0 ? "\u0643\u0644 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u062A\u0631\u0641\u0639\u062A \u2713" : "\u0627\u062A\u0631\u0641\u0639 " + r.sent + " \u2014 \u0641\u0627\u0636\u0644 " + r.left, r.left === 0 ? "ok" : "warn");
+        }, children: "\u0632\u0627\u0645\u0646 \u0627\u0644\u0622\u0646" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A" }) }),
@@ -9267,12 +9378,12 @@
       { role: "assistant", text: "\u0623\u0647\u0644\u0627\u064B \u0628\u064A\u0643. \u0623\u0646\u0627 \u0645\u0633\u0627\u0639\u062F \u0627\u0644\u0646\u0634\u0627\u0637 \u2014 \u0627\u0633\u0623\u0644\u0646\u0649 \u0639\u0646 \u0627\u0644\u0623\u0635\u0646\u0627\u0641 \u0648\u0627\u0644\u0623\u0633\u0639\u0627\u0631 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0623\u0648 \u0642\u0648\u0644\u0649 \xAB\u0625\u064A\u0647 \u0627\u0644\u0644\u0649 \u0646\u0627\u0642\u0635 \u0639\u0646\u062F\u0649\u061F\xBB." }
     ]);
     const [text, setText] = (0, import_react6.useState)("");
-    const [busy, setBusy] = (0, import_react6.useState)(false);
+    const [busy2, setBusy] = (0, import_react6.useState)(false);
     const logRef = (0, import_react6.useRef)(null);
     const cur = s.settings.currency;
     async function send() {
       const q = text.trim();
-      if (!q || busy) return;
+      if (!q || busy2) return;
       setText("");
       const next = [...msgs, { role: "user", text: q }];
       setMsgs(next);
@@ -9332,7 +9443,7 @@
           lineHeight: 1.7,
           whiteSpace: "pre-wrap"
         }, children: m.text }, i)),
-        busy ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-muted", style: { alignSelf: "flex-end" }, children: "\u0628\u064A\u0641\u0643\u0631\u2026" }) : null
+        busy2 ? /* @__PURE__ */ (0, import_jsx_runtime6.jsx)("div", { className: "md-muted", style: { alignSelf: "flex-end" }, children: "\u0628\u064A\u0641\u0643\u0631\u2026" }) : null
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime6.jsxs)("div", { style: { display: "flex", gap: 8, marginTop: 10 }, children: [
         /* @__PURE__ */ (0, import_jsx_runtime6.jsx)(Input, { value: text, onChange: (e) => setText(e.target.value), placeholder: "\u0627\u0643\u062A\u0628 \u0633\u0624\u0627\u0644\u0643\u2026", onKeyDown: (e) => {
@@ -9644,6 +9755,9 @@
     ] });
   }
   function App() {
+    useEffect(() => {
+      startSyncLoop();
+    }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-page", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(StoreProvider, { children: [
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(PageHead, {}),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Shell, {})
