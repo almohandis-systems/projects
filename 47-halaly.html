@@ -4881,6 +4881,33 @@ window.DATA.lights = [
   }
 
 
+  async function loadServerLeads() {
+    const H = function () { return document.getElementById('srvLeadHint'); };
+    if (H()) H().textContent = 'بيجيب…';
+    const p = srvPass();
+    if (!p) { if (H()) H().textContent = 'كلمة السر مش متوصلة'; return; }
+    let leads = [];
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch(SRV + '/leads?app=' + SRV_APP, { headers: { 'x-owner-pass': p } });
+        if (r.status === 401) { if (H()) H().textContent = 'كلمة السر مش متوصلة'; return; }
+        const j = await r.json();
+        leads = (j && j.leads) || [];
+      } catch (e) { leads = []; }
+      if (leads.length) break;
+      await new Promise(function (res) { setTimeout(res, 5000); });
+    }
+    if (H()) H().textContent = leads.length + ' عميل';
+    const box = document.getElementById('srvLeadList');
+    if (!box) return;
+    if (!leads.length) { box.innerHTML = '<div class="small">مفيش عملاء لسه.</div>'; return; }
+    box.innerHTML = '<table class="tbl"><thead><tr><th>العميل</th><th>التليفون</th><th>طلبه</th><th>الوقت</th></tr></thead><tbody>' +
+      leads.map(function (x) {
+        return '<tr><td><b>' + esc(String(x.name || '—')) + '</b></td><td class="tiny">' + esc(String(x.phone || '—')) + '</td>' +
+          '<td class="tiny">' + esc(String(x.need || '').slice(0, 60)) + '</td><td class="tiny">' + esc(String(x.at || '').slice(5, 16).replace('T', ' ')) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   async function loadServerOrders() {
     const box = document.getElementById('srvOrdList'), hint = document.getElementById('srvOrdHint');
     if (hint) hint.textContent = 'بيجيب…';
@@ -4914,7 +4941,11 @@ window.DATA.lights = [
       '<div class="ctl-card" style="margin-top:10px"><h3>طلبات واردة من السيرفر</h3>' +
       '<div class="hint">الطلبات اللى بتوصل من أى جهاز بتظهر هنا — غيّر الحالة والعميل يشوفها على صفحة طلبه.</div>' +
       '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-orders">جلب الطلبات</button><span class="tiny" id="srvOrdHint">—</span></div>' +
-      '<div id="srvOrdList"></div></div>';
+      '<div id="srvOrdList"></div></div>' +
+      '<div class="ctl-card" style="margin-top:10px"><h3>عملاء سلمى</h3>' +
+      '<div class="hint">كل عميل كلّم سلمى وساب اسمه أو رقمه — بيتسجل هنا تلقائيًا مع طلبه وملخص المحادثة.</div>' +
+      '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-leads">جلب عملاء سلمى</button><span class="tiny" id="srvLeadHint">—</span></div>' +
+      '<div id="srvLeadList"></div></div>';
   }
 
   function storeTab() {
@@ -5083,6 +5114,7 @@ window.DATA.lights = [
       const a = t.dataset.ctl;
       if (a === 'lock-open') { if (window.__LOCK) window.__LOCK.open(); return; }
       if (a === 'srv-orders') { loadServerOrders(); return; }
+      if (a === 'srv-leads') { loadServerLeads(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
       else if (a === 'srv-connect') { srvConnect(); return; }
@@ -5373,7 +5405,7 @@ window.DATA.lights = [
 </script>
 
 <style>
-.slm-fab{position:fixed;inset-inline-start:12px;bottom:78px;z-index:80;display:inline-flex;align-items:center;gap:8px;
+.slm-fab{position:fixed;inset-inline-start:12px;bottom:96px;z-index:80;display:inline-flex;align-items:center;gap:8px;
   background:linear-gradient(135deg,#0F5C46,#12795B);color:#fff;border:0;border-radius:999px;padding:11px 16px;
   font-family:inherit;font-weight:800;font-size:13px;box-shadow:0 14px 30px -14px rgb(15 92 70 / .9);cursor:pointer}
 .slm-fab-ic{font-size:15px}
