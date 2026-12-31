@@ -4644,7 +4644,7 @@ window.DATA.lights = [
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
       const r = await srvOrderSend(o);
-      if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); any = true; }
+      if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); if (S.lastOrderId === o.id) { S.cart = []; S.coupon = null; } any = true; }
     }
     if (any) {
       try { A.save(); } catch (e) {}
