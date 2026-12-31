@@ -4713,6 +4713,33 @@ window.DATA.lights = [
       }).join('') + '</tbody></table>';
   }
 
+  async function loadServerLeads() {
+    const H = function () { return document.getElementById('srvLeadHint'); };
+    if (H()) H().textContent = 'بيجيب…';
+    const p = srvPass();
+    if (!p) { if (H()) H().textContent = 'كلمة السر مش متوصلة'; return; }
+    let leads = [];
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch(SRV + '/leads?app=' + SRV_APP, { headers: { 'x-owner-pass': p } });
+        if (r.status === 401) { if (H()) H().textContent = 'كلمة السر مش متوصلة'; return; }
+        const j = await r.json();
+        leads = (j && j.leads) || [];
+      } catch (e) { leads = []; }
+      if (leads.length) break;
+      await new Promise(function (res) { setTimeout(res, 5000); });
+    }
+    if (H()) H().textContent = leads.length + ' عميل';
+    const box = document.getElementById('srvLeadList');
+    if (!box) return;
+    if (!leads.length) { box.innerHTML = '<div class="small">مفيش عملاء لسه.</div>'; return; }
+    box.innerHTML = '<table class="tbl"><thead><tr><th>العميل</th><th>التليفون</th><th>طلبه</th><th>الوقت</th></tr></thead><tbody>' +
+      leads.map(function (x) {
+        return '<tr><td><b>' + esc(String(x.name || '—')) + '</b></td><td class="tiny">' + esc(String(x.phone || '—')) + '</td>' +
+          '<td class="tiny">' + esc(String(x.need || '').slice(0, 60)) + '</td><td class="tiny">' + esc(String(x.at || '').slice(5, 16).replace('T', ' ')) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   async function loadServerQuestions() {
     const box = document.getElementById('srvQList'), hint = document.getElementById('srvQHint');
     if (hint) hint.textContent = 'بيجيب…';
@@ -4750,7 +4777,11 @@ window.DATA.lights = [
       '<div class="ctl-card" style="margin-top:10px"><h3>أسئلة العملاء</h3>' +
       '<div class="hint">كل سؤال كتبه عميل فى «اسأل المتجر» — دى أهم بيانات للسوق: بتعرف إيه اللى الناس بتدور عليه ومش لاقياه.</div>' +
       '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-qs">جلب الأسئلة</button><span class="tiny" id="srvQHint">—</span></div>' +
-      '<div id="srvQList"></div></div>';
+      '<div id="srvQList"></div></div>' +
+      '<div class="ctl-card" style="margin-top:10px"><h3>عملاء سلمى</h3>' +
+      '<div class="hint">كل عميل كلّم سلمى وساب اسمه أو رقمه — بيتسجل هنا تلقائيًا مع طلبه وملخص المحادثة.</div>' +
+      '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-leads">جلب عملاء سلمى</button><span class="tiny" id="srvLeadHint">—</span></div>' +
+      '<div id="srvLeadList"></div></div>';
   }
 
   function storeTab() {
@@ -4919,6 +4950,7 @@ window.DATA.lights = [
       const a = t.dataset.ctl;
       if (a === 'lock-open') { if (window.__LOCK) window.__LOCK.open(); return; }
       if (a === 'srv-qs') { loadServerQuestions(); return; }
+      if (a === 'srv-leads') { loadServerLeads(); return; }
       if (a === 'srv-orders') { loadServerOrders(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
@@ -5231,6 +5263,15 @@ window.DATA.lights = [
 .slm-mic{background:#FBF1DA;color:#7A5A12}
 .slm-mic.is-rec{background:#B42318;color:#fff}
 .slm-send{background:linear-gradient(135deg,#E7BE55,#D9A93B);color:#2B2210}
+.slm-voice{border:0;background:#F4EFE3;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer;margin-inline-start:auto;margin-inline-end:8px}
+.slm-vbox{display:none;padding:10px 14px;border-bottom:1px solid #EAE3D4;background:#FCFAF4}
+.slm-vbox.is-on{display:block}
+.slm-vhead{font-size:12px;font-weight:800;color:#7A5A12;margin-bottom:8px}
+.slm-vrow{display:flex;align-items:center;gap:8px;padding:6px 0}
+.slm-vrow.is-on{background:#FBF1DA;border-radius:10px}
+.slm-vname{flex:1;font-size:12px;color:#3B4A44}
+.slm-vplay,.slm-vpick{border:0;border-radius:9px;padding:6px 10px;font-family:inherit;font-weight:800;font-size:11.5px;cursor:pointer;background:#EAF3EE;color:#0F5C46}
+.slm-vpick{background:#FBF1DA;color:#7A5A12}
 
 </style>
 <script>
@@ -5360,7 +5401,9 @@ window.SALMA_CFG = { app: 'baqalty', name: 'بقالتي' };
     sheetEl = el('div', 'slm-sheet');
     sheetEl.innerHTML =
       '<div class="slm-card">' +
-      '<header class="slm-head"><div><b>سلمى</b><span>مساعدة شركة المهندس سيستمز</span></div><button class="slm-x" type="button">✕</button></header>' +
+      '<header class="slm-head"><div><b>سلمى</b><span>مساعدة شركة المهندس سيستمز</span></div>' +
+      '<button class="slm-voice" type="button" title="اختيار الصوت">🎚️</button><button class="slm-x" type="button">✕</button></header>' +
+      '<div class="slm-vbox"><div class="slm-vhead">اختار صوت سلمى</div><div class="slm-vlist"></div></div>' +
       '<div class="slm-msgs"></div>' +
       '<div class="slm-row"><input class="slm-in" placeholder="اكتب سؤالك…"><button class="slm-mic" type="button">🎤</button><button class="slm-send" type="button">إرسال</button></div>' +
       '</div>';
@@ -5374,6 +5417,40 @@ window.SALMA_CFG = { app: 'baqalty', name: 'بقالتي' };
       setTimeout(function () { inputEl.focus(); }, 200);
     });
     sheetEl.querySelector('.slm-x').addEventListener('click', function () { sheetEl.classList.remove('is-on'); });
+
+    // اختيار الصوت: كل الأصوات العربية المتاحة على الجهاز + عينة لكل صوت
+    function paintVoices() {
+      var box = sheetEl.querySelector('.slm-vlist');
+      if (!box) return;
+      var vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []) || [];
+      var ar = vs.filter(function (v) { return /^ar/i.test(v.lang); });
+      if (!ar.length) ar = vs.slice(0, 6);
+      box.innerHTML = '';
+      ar.slice(0, 8).forEach(function (v) {
+        var row = el('div', 'slm-vrow' + ((voiceName === v.name) ? ' is-on' : ''));
+        row.appendChild(el('span', 'slm-vname', v.name + ' · ' + v.lang));
+        var play = el('button', 'slm-vplay', 'اسمع'); play.type = 'button';
+        play.addEventListener('click', function () {
+          var u = new SpeechSynthesisUtterance('أهلاً بيك، أنا سلمى من شركة المهندس سيستمز');
+          u.voice = v; u.lang = v.lang; speechSynthesis.cancel(); speechSynthesis.speak(u);
+        });
+        var pick = el('button', 'slm-vpick', voiceName === v.name ? 'مختار ✓' : 'اختار'); pick.type = 'button';
+        pick.addEventListener('click', function () {
+          voiceName = v.name;
+          try { localStorage.setItem('salma.voice', v.name); } catch (e) {}
+          paintVoices();
+        });
+        row.appendChild(play); row.appendChild(pick);
+        box.appendChild(row);
+      });
+      if (!box.childNodes.length) box.appendChild(el('div', 'slm-vname', 'مفيش أصوات عربية على الجهاز — الرد هيكون كتابة.'));
+    }
+    var vbtn = sheetEl.querySelector('.slm-voice');
+    vbtn.addEventListener('click', function () {
+      sheetEl.querySelector('.slm-vbox').classList.toggle('is-on');
+      paintVoices();
+    });
+    if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = paintVoices; }
     sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) sheetEl.classList.remove('is-on'); });
 
     async function send() {
