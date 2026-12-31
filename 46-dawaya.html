@@ -4296,21 +4296,26 @@ window.DATA.lights = [
   function srvPass() { try { return localStorage.getItem(SRV_PASS_KEY) || ''; } catch (e) { return ''; } }
   function srvSetPass(p) { try { if (p) localStorage.setItem(SRV_PASS_KEY, p); else localStorage.removeItem(SRV_PASS_KEY); } catch (e) {} }
 
+  function srvClean(v, d) {
+    if (d > 6) return null;
+    if (typeof v === 'string') return v.indexOf('data:') === 0 ? '' : v;
+    if (Array.isArray(v)) return v.map(function (x) { return srvClean(x, d + 1); });
+    if (v && typeof v === 'object') {
+      const o = {};
+      for (const k in v) { if (Object.prototype.hasOwnProperty.call(v, k)) { const val = srvClean(v[k], d + 1); if (val !== null || v[k] === null) o[k] = val; } }
+      return o;
+    }
+    return v;
+  }
+
   function srvPayload() {
-    const prods = (D.products || []).map(function (p) {
-      return { id: p.id, name: p.name, cat: p.cat, price: p.price, oldPrice: p.oldPrice, stock: p.stock, unit: p.unit, code: p.code, tag: p.tag, emoji: p.emoji };
-    });
-    const payload = { app: SRV_APP, settings: {
+    const payload = { app: SRV_APP, settings: srvClean({
       store: { name: (D.brand && D.brand.name) || 'المتجر' },
-      brand: D.brand ? { name: D.brand.name, tagline: D.brand.tagline, phone: D.brand.phone } : {},
-      hero: D.hero ? { title: D.hero.title, sub: D.hero.sub } : {},
-      content: S.content || {},
-      products: prods,
-      categories: (D.categories || []).map(function (c) { return { id: c.id, name: c.name }; }),
-      addresses: (D.addresses || []).map(function (a) { return { id: a.id, label: a.label, text: a.text }; }),
-      themeId: S.themeId, light: S.light,
+      brand: D.brand, hero: D.hero, content: S.content,
+      products: D.products, categories: D.categories, addresses: D.addresses, modes: D.modes,
+      themeId: S.themeId, light: S.light, textScale: S.textScale,
       savedAt: new Date().toISOString()
-    } };
+    }, 0) };
     return JSON.stringify(payload);
   }
 
@@ -4363,8 +4368,6 @@ window.DATA.lights = [
   }
 
   async function srvPull() {
-    // مؤقتًا: السحب الآلى متوقف لحد ما نضبط شكل البيانات (كان بيعمل NaN فى التوصيل عند الزائر)
-    return;
     try {
       const r = await fetch(SRV + '/settings?app=' + SRV_APP);
       if (!r.ok) return;
@@ -4378,13 +4381,17 @@ window.DATA.lights = [
         const srvAt = Date.parse(s.savedAt || '') || 0;
         if (pushedAt && srvAt && srvAt <= pushedAt) return;
       }
+      // دمج: بناخد إعدادات المتجر من السيرفر، وبنسيب سلة وحساب الزائر زى ما هما
       if (Array.isArray(s.products) && s.products.length) D.products = s.products;
+      if (Array.isArray(s.categories) && s.categories.length) D.categories = s.categories;
+      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = s.addresses;
+      if (Array.isArray(s.modes) && s.modes.length) D.modes = s.modes;
       if (s.brand) Object.assign(D.brand, s.brand);
       if (s.hero) Object.assign(D.hero, s.hero);
       if (s.content) S.content = s.content;
-      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = s.addresses;
       if (s.themeId) S.themeId = s.themeId;
       if (s.light) S.light = s.light;
+      if (s.textScale) S.textScale = s.textScale;
       if (typeof render === 'function') render();
     } catch (e) {}
   }
