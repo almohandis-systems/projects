@@ -3016,6 +3016,7 @@ window.DATA.lights = [
     favs: [],
     orders: D.seedOrders.slice(),
     points: 240,
+    cust: { name: '', phone: '' },
     coupon: null,
     screen: 'home',
     param: null,
@@ -3062,7 +3063,7 @@ window.DATA.lights = [
   function save() {
     try {
       localStorage.setItem(KEY, JSON.stringify({
-        addressId: state.addressId, modeId: state.modeId, cart: state.cart,
+        addressId: state.addressId, modeId: state.modeId, cart: state.cart, cust: state.cust,
         favs: state.favs, orders: state.orders, points: state.points, coupon: state.coupon,
         questions: state.questions, health: state.health,
         themeId: state.themeId, light: state.light, imgs: state.imgs, content: state.content,
@@ -3135,10 +3136,12 @@ window.DATA.lights = [
 
   function placeOrder(payment) {
     if (!state.cart.length) return;
-    const id = 'ORD-' + (2482 + state.orders.filter((o) => String(o.id).indexOf('ORD-') === 0).length);
+    if (!state.cust || !String(state.cust.name || '').trim() || !String(state.cust.phone || '').trim()) { toast('اكتب اسمك ورقم تليفونك الأول'); location.hash = '#/checkout'; return; }
+    const id = 'ORD-' + String(Date.now()).slice(-6);
     const order = {
       id, at: new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit' }),
       total: Math.round(total()), stage: 0, addr: addr().label, mode: mode().label,
+      cust: { name: String(state.cust.name).trim(), phone: String(state.cust.phone).trim() },
       payment: payment || 'كاش عند الاستلام',
       items: state.cart.map((it) => {
         const p = P(it.pid);
@@ -3147,6 +3150,7 @@ window.DATA.lights = [
       timeline: [{ stage: 0, at: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }]
     };
     state.orders.unshift(order);
+    if (window.__ORD) { try { window.__ORD.send(order); } catch (e) {} }
     state.points += Math.round(total() / 10);
     state.lastOrderId = id;
     state.cart = []; state.coupon = null;
@@ -3431,6 +3435,9 @@ window.DATA.lights = [
         '<button class="recipe" style="text-align:right;' + (a.id === S.addressId ? 'border-color:var(--green)' : '') + '" data-address="' + a.id + '">' +
         '<div class="ic">📍</div><div style="flex:1"><div style="font-size:13px;font-weight:700">' + a.label + '</div><div class="tiny">' + a.detail + '</div></div>' +
         '<div class="tiny">' + a.fee + ' ج.م</div></button>').join('') + '</div>' +
+      '<div class="lbl">اسمك وتليفونك</div>' +
+      '<input class="field" id="custName" data-cust="name" placeholder="الاسم" value="' + esc((S.cust && S.cust.name) || '') + '" style="margin-bottom:8px">' +
+      '<input class="field" id="custPhone" data-cust="phone" inputmode="tel" placeholder="رقم التليفون" value="' + esc((S.cust && S.cust.phone) || '') + '">' +
       '<div class="lbl">طريقة الدفع</div><div class="chiprow" id="payRow">' +
       '<button class="chip on" data-pay="cash">كاش عند الاستلام</button><button class="chip" data-pay="card">كارت عند الاستلام</button><button class="chip" data-pay="wallet">محفظة بقالتي</button></div>' +
       '<div class="lbl">ميعاد التوصيل</div><div class="chiprow" id="slotRow">' +
@@ -3443,7 +3450,7 @@ window.DATA.lights = [
       '<div class="trow big"><span>الإجمالى</span><span class="v">' + A.money(A.total()) + '</span></div></div>' +
       '<div class="notice">لو صنف خلص: ' + D.subOptions.map((o) => o.label).join(' / ') + ' — حسب اختيارك لكل صنف فى السلة.</div>' +
       '<button class="btn lime" style="margin-top:12px" data-place="1">أكد الطلب</button>' +
-      '<div class="rtl-note">ده عرض تجريبى — مفيش دفع حقيقى ومفيش طلب بيوصل لأى فرع.</div></section></div>';
+      '<div class="rtl-note">الطلب بيوصل لصاحب المتجر فوراً، والفاتورة بتطلع باسمك.</div></section></div>';
   }
 
   /* ---------- الطلبات ---------- */
@@ -3457,7 +3464,7 @@ window.DATA.lights = [
       '<span class="tag ' + (o.stage >= 3 ? 'ok' : 'warn') + '">' + stageNames[o.stage] + '</span></div>' +
       '<div class="steps">' + steps + '</div>' +
       '<div class="small">' + (o.stage >= 3 ? 'اتسلم — نتمنى تكون عجبتك.' : ('الوصول المتوقع خلال ' + A.etaMinutes() + ' دقيقة من التسجيل')) + '</div>' +
-      (o.stage < 2 ? '<div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" data-advance="' + o.id + '">حرّك الحالة (عرض)</button>' +
+      (o.stage < 2 ? '<div class="row" style="margin-top:10px;gap:8px">' +
         '<button class="btn ghost sm" data-edit="' + o.id + '">عدّل الطلب</button></div>' :
         '<div class="notice" style="margin-top:10px">بعد ما الطلب يخرج للتوصيل مينفعش يتعدل — كلّم الفرع من واتساب.</div>') +
       '</div>' +
@@ -3555,7 +3562,7 @@ window.DATA.lights = [
       '<tr><td>ORD-2477</td><td>جمبرى وسط</td><td>اشيله وارجع الفلوس</td><td><span class="tag ok">اتعمل</span></td></tr></tbody></table></div>' +
       '<div class="panel"><h3>فواتير العملاء <span class="tiny">كل طلب له فاتورة حرارية</span></h3>' +
       '<table class="tbl"><thead><tr><th>الفاتورة</th><th>العميل</th><th>الإجمالى</th><th>الدفع</th><th></th></tr></thead><tbody>' +
-      S.orders.slice(0, 6).map((o) => '<tr><td>' + esc(o.id) + '</td><td>رامى نبيل</td><td>' + A.money(o.total) + '</td><td class="tiny">' + esc(o.payment || 'كاش') + '</td>' +
+      S.orders.slice(0, 6).map((o) => '<tr><td>' + esc(o.id) + '</td><td>' + esc((o.cust && o.cust.name) || '—') + '</td><td>' + A.money(o.total) + '</td><td class="tiny">' + esc(o.payment || 'كاش') + '</td>' +
         '<td><button class="btn ghost sm" data-invoice="' + o.id + '">الفاتورة</button></td></tr>').join('') +
       '</tbody></table></div>' +
       '<div class="panel"><h3>صحة النظام <span class="tiny">فحص تلقائى كل ساعة</span></h3>' +
@@ -3690,7 +3697,7 @@ window.DATA.lights = [
       '<div class="kv"><span>الدفع</span><b>' + (o.payment || 'كاش عند الاستلام') + '</b></div>' +
       '<div class="kv"><span>الوصول المتوقع</span><b>' + A.etaMinutes() + ' دقيقة</b></div></div>' +
       '<div class="row" style="gap:8px;margin-top:12px"><button class="btn ghost" data-invoice="' + o.id + '">الفاتورة</button>' +
-      '<button class="btn lime" data-advance="' + o.id + '">حدّث الحالة</button></div>' +
+      '</div>' +
       '<div class="rtl-note">الصفحة دى تفتح من غير تسجيل دخول — للعميل أو أى حد يبعتله اللينك.</div></div>';
   }
 
@@ -3713,7 +3720,7 @@ window.DATA.lights = [
           '<div class="r-meta">فرع ' + esc(o.addr || 'المعادى') + ' • ' + esc(D.brand.phone) + '</div>' +
         '</div>' +
         '<div class="r-dash"></div>' +
-        row('رقم الفاتورة', esc(o.id)) + row('التاريخ', esc(o.at || '')) + row('العميل', 'رامى نبيل') +
+        row('رقم الفاتورة', esc(o.id)) + row('التاريخ', esc(o.at || '')) + row('العميل', esc((o.cust && o.cust.name) || 'عميل')) + ((o.cust && o.cust.phone) ? row('التليفون', esc(o.cust.phone)) : '') +
         row('الدفع', esc(o.payment || 'كاش عند الاستلام')) +
         '<div class="r-dash"></div>' +
         '<div class="r-table-head"><span>الصنف</span><span>كمية</span><span>سعر</span></div>' +
@@ -3882,6 +3889,7 @@ window.DATA.lights = [
     if (t.dataset.mode) { A.setMode(t.dataset.mode); return; }
     if (t.dataset.address) { A.setAddress(t.dataset.address); closeSheet(); return; }
     if (t.dataset.place) { A.placeOrder(document.querySelector('#payRow .chip.on') ? document.querySelector('#payRow .chip.on').textContent : 'كاش عند الاستلام'); return; }
+    if (t.dataset.ostage) { const parts = String(t.dataset.ostage).split(':'); window.__ORD.stage(parts[0], Number(parts[1])).then(function () { setTimeout(loadServerOrders, 400); }); return; }
     if (t.dataset.advance) { A.advanceOrder(t.dataset.advance); return; }
     if (t.dataset.repeat) { A.repeatOrder(t.dataset.repeat); return; }
     if (t.dataset.order) { location.hash = '#/order/' + t.dataset.order; return; }
@@ -4224,6 +4232,7 @@ window.DATA.lights = [
   }
 
   document.addEventListener('input', (e) => {
+    if (e.target.dataset && e.target.dataset.cust) { S.cust = S.cust || { name: '', phone: '' }; S.cust[e.target.dataset.cust] = e.target.value; A.save(); return; }
     if (e.target.id === 'searchInput') {
       S.q = e.target.value;
       if (location.hash !== '#/browse') { location.hash = '#/browse'; }
@@ -4395,6 +4404,31 @@ window.DATA.lights = [
       return SRV + '/img/' + SRV_APP + '/' + encodeURIComponent(id) + '?v=' + Date.now();
     } catch (e) { return ''; }
   }
+  async function srvOrderSend(o) {
+    try {
+      const r = await fetch(SRV + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, order: o }) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, code: r.status, json: j };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  async function srvOrdersGet() {
+    const p = srvPass(); if (!p) return { ok: false, code: 0, orders: [] };
+    try {
+      const r = await fetch(SRV + '/orders?app=' + SRV_APP, { headers: { 'x-owner-pass': p } });
+      if (r.status === 401) { srvSetPass(''); return { ok: false, code: 401, orders: [] }; }
+      const j = await r.json();
+      return { ok: r.ok, code: r.status, orders: (j && j.orders) || [] };
+    } catch (e) { return { ok: false, code: -1, orders: [] }; }
+  }
+  async function srvOrderStage(id, stage) {
+    const p = srvPass(); if (!p) return { ok: false, code: 0 };
+    try {
+      const r = await fetch(SRV + '/order-status', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-pass': p }, body: JSON.stringify({ app: SRV_APP, id: id, stage: stage }) });
+      if (r.status === 401) srvSetPass('');
+      return { ok: r.ok, code: r.status };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  window.__ORD = { send: srvOrderSend, list: srvOrdersGet, stage: srvOrderStage };
   async function srvPush(pass) {
     const p = pass || srvPass();
     if (!p) return { ok: false, code: 0 };
@@ -4507,6 +4541,28 @@ window.DATA.lights = [
   }
 
 
+  async function loadServerOrders() {
+    const box = document.getElementById('srvOrdList'), hint = document.getElementById('srvOrdHint');
+    if (hint) hint.textContent = 'بيجيب…';
+    const r = await window.__ORD.list();
+    if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة — اربط السيرفر' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (hint) hint.textContent = r.orders.length + ' طلب';
+    if (!box) return;
+    if (!r.orders.length) { box.innerHTML = '<div class="small">مفيش طلبات على السيرفر لسه.</div>'; return; }
+    const names = ['اتسجل', 'بيتحضر', 'فى الطريق', 'اتسلم'];
+    box.innerHTML = '<table class="tbl"><thead><tr><th>الطلب</th><th>العميل</th><th>الإجمالى</th><th>الحالة</th><th>غيّر</th></tr></thead><tbody>' +
+      r.orders.map(function (o) {
+        const c = o.cust || {};
+        return '<tr><td><b>' + esc(o.id) + '</b><div class="tiny">' + esc(String(o.receivedAt || '').slice(11, 16)) + '</div></td>' +
+          '<td class="tiny">' + esc(c.name || '—') + '<div>' + esc(c.phone || '') + '</div></td>' +
+          '<td>' + A.money(o.total || 0) + '</td>' +
+          '<td class="tiny">' + names[o.stage || 0] + '</td>' +
+          '<td>' + [0, 1, 2, 3].map(function (s) {
+            return '<button class="btn ghost sm" data-ostage="' + esc(o.id) + ':' + s + '"' + (((o.stage || 0) === s) ? ' style="opacity:.35"' : '') + '>' + names[s] + '</button>';
+          }).join(' ') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   function invoicesTab() {
     const list = (S.orders || []).slice(0, 12);
     return '<div class="ctl-card"><h3>فواتير العملاء</h3><div class="hint">كل طلب له فاتورة حرارية باسم وشعار المتجر — اضغط «الفاتورة» تشوفها وتطبعها.</div>' +
@@ -4514,7 +4570,11 @@ window.DATA.lights = [
         list.map((o) => '<tr><td><b>' + esc(o.id) + '</b></td><td>' + A.money(o.total) + '</td><td class="tiny">' + esc(o.payment || 'كاش') + '</td>' +
           '<td class="tiny">' + (o.stage >= 3 ? 'اتسلم' : 'جارى') + '</td>' +
           '<td><button class="btn lime sm" data-invoice="' + o.id + '">الفاتورة</button></td></tr>').join('') + '</tbody></table>'
-        : '<div class="small">مفيش طلبات لسه.</div>') + '</div>';
+        : '<div class="small">مفيش طلبات لسه.</div>') + '</div>' +
+      '<div class="ctl-card" style="margin-top:10px"><h3>طلبات واردة من السيرفر</h3>' +
+      '<div class="hint">الطلبات اللى بتوصل من أى جهاز بتظهر هنا — غيّر الحالة والعميل يشوفها على صفحة طلبه.</div>' +
+      '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-orders">جلب الطلبات</button><span class="tiny" id="srvOrdHint">—</span></div>' +
+      '<div id="srvOrdList"></div></div>';
   }
 
   function storeTab() {
@@ -4682,6 +4742,7 @@ window.DATA.lights = [
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
+      if (a === 'srv-orders') { loadServerOrders(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
       else if (a === 'srv-connect') { srvConnect(); return; }
