@@ -3917,10 +3917,12 @@ window.DATA.lights = [
   }
 
   function prayerView() {
-    const t = prayerTimes(29.96, 31.26, new Date('2026-12-30T12:00:00'));
+    const nowD = new Date();
+    const t = prayerTimes(29.96, 31.26, nowD);
+    const dayLabel = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' }).format(nowD);
     return '<div class="wrap"><section class="sec" style="margin-top:12px">' +
       '<h2 style="font-family:var(--display);font-size:24px;color:var(--green)">مواقيت الصلاة والمساجد</h2>' +
-      '<div class="small" style="margin:4px 0 10px">مواقيت محسوبة للمعادى، القاهرة (٣٠ ديسمبر) — بتتحسب على الجهاز من غير إنترنت.</div>' +
+      '<div class="small" style="margin:4px 0 10px">مواقيت محسوبة للمعادى، القاهرة ' + dayLabel + ' — بتتحسب على الجهاز من غير إنترنت.</div>' +
       '<div class="panel" style="margin:0"><div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px">' +
       Object.keys(t).map((k) => '<div style="text-align:center;background:var(--cream-3);border-radius:12px;padding:10px 6px"><div class="tiny">' + k + '</div><div style="font-weight:800;font-size:15px;color:var(--green)">' + t[k] + '</div></div>').join('') +
       '</div></div>' +

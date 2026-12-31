@@ -3233,6 +3233,7 @@ window.DATA.lights = [
     if (found) { found.n += 1; found.hits = hits; found.at = 'الآن'; }
     else state.questions.unshift({ q: text, n: 1, hits, at: 'الآن' });
     state.questions = state.questions.slice(0, 30);
+    if (window.__Q) { try { window.__Q.send(text, hits); } catch (e) {} }
     save();
   }
   function catalog() {
@@ -4450,6 +4451,22 @@ window.DATA.lights = [
   window.__SYNC = srvQueueSync;
   window.addEventListener('online', function () { setTimeout(srvQueueSync, 800); });
   setInterval(function () { try { srvQueueSync(); } catch (e) {} }, 20000);
+  async function srvQSend(text, hits) {
+    try {
+      const r = await fetch(SRV + '/question', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, text: text, hits: hits }) });
+      return { ok: r.ok, code: r.status };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  async function srvQList() {
+    const p = srvPass(); if (!p) return { ok: false, code: 0, questions: [] };
+    try {
+      const r = await fetch(SRV + '/questions?app=' + SRV_APP, { headers: { 'x-owner-pass': p } });
+      if (r.status === 401) { srvSetPass(''); return { ok: false, code: 401, questions: [] }; }
+      const j = await r.json();
+      return { ok: r.ok, code: r.status, questions: (j && j.questions) || [] };
+    } catch (e) { return { ok: false, code: -1, questions: [] }; }
+  }
+  window.__Q = { send: srvQSend, list: srvQList };
   async function srvOrderSend(o) {
     try {
       const r = await fetch(SRV + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, order: o }) });
@@ -4633,6 +4650,20 @@ window.DATA.lights = [
       }).join('') + '</tbody></table>';
   }
 
+  async function loadServerQuestions() {
+    const box = document.getElementById('srvQList'), hint = document.getElementById('srvQHint');
+    if (hint) hint.textContent = 'بيجيب…';
+    const r = await window.__Q.list();
+    if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (hint) hint.textContent = r.questions.length + ' سؤال';
+    if (!box) return;
+    if (!r.questions.length) { box.innerHTML = '<div class="small">مفيش أسئلة لسه.</div>'; return; }
+    box.innerHTML = '<table class="tbl"><thead><tr><th>السؤال</th><th>نتايج</th><th>الوقت</th></tr></thead><tbody>' +
+      r.questions.map(function (q) {
+        return '<tr><td>' + esc(q.text) + '</td><td class="tiny">' + (q.hits ? q.hits : 'صفر — منتج مش موجود') + '</td><td class="tiny">' + esc(String(q.ts || '').slice(5, 16).replace('T', ' ')) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   function invoicesTab() {
     const list = (S.orders || []).slice(0, 12);
     return '<div class="ctl-card"><h3>فواتير العملاء</h3><div class="hint">كل طلب له فاتورة حرارية باسم وشعار المتجر — اضغط «الفاتورة» تشوفها وتطبعها.</div>' +
@@ -4644,7 +4675,11 @@ window.DATA.lights = [
       '<div class="ctl-card" style="margin-top:10px"><h3>طلبات واردة من السيرفر</h3>' +
       '<div class="hint">الطلبات اللى بتوصل من أى جهاز بتظهر هنا — غيّر الحالة والعميل يشوفها على صفحة طلبه.</div>' +
       '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-orders">جلب الطلبات</button><span class="tiny" id="srvOrdHint">—</span></div>' +
-      '<div id="srvOrdList"></div></div>';
+      '<div id="srvOrdList"></div></div>' +
+      '<div class="ctl-card" style="margin-top:10px"><h3>أسئلة العملاء</h3>' +
+      '<div class="hint">كل سؤال كتبه عميل فى «اسأل المتجر» — دى أهم بيانات للسوق: بتعرف إيه اللى الناس بتدور عليه ومش لاقياه.</div>' +
+      '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-qs">جلب الأسئلة</button><span class="tiny" id="srvQHint">—</span></div>' +
+      '<div id="srvQList"></div></div>';
   }
 
   function storeTab() {
@@ -4811,6 +4846,7 @@ window.DATA.lights = [
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
       if (a === 'lock-open') { if (window.__LOCK) window.__LOCK.open(); return; }
+      if (a === 'srv-qs') { loadServerQuestions(); return; }
       if (a === 'srv-orders') { loadServerOrders(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
