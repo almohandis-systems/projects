@@ -3219,7 +3219,8 @@ window.DATA.lights = [
   function shareApp() {
     const url = location.origin + location.pathname;
     const title = document.title;
-    const text = ((D.brand && D.brand.name) || '') + ' — ' + title;
+    const brand = ((D.brand && D.brand.name) || '').trim();
+    const text = (brand && title.indexOf(brand) === -1) ? (brand + ' — ' + title) : title;
     if (navigator.share) {
       try { navigator.share({ title: title, text: text, url: url }).catch(function () {}); return; } catch (e) {}
     }
