@@ -3050,7 +3050,7 @@ window.DATA.lights = [
       localStorage.setItem(KEY, JSON.stringify({
         addressId: state.addressId, modeId: state.modeId, cart: state.cart, cust: state.cust,
         favs: state.favs, orders: state.orders, points: state.points, coupon: state.coupon,
-        questions: state.questions, health: state.health, rx: state.rx,
+        questions: state.questions, health: state.health, rx: state.rx, rxq: state.rxq,
         themeId: state.themeId, light: state.light, imgs: state.imgs, content: state.content,
         products: D.products, addresses: D.addresses, modes: D.modes, brand: D.brand, hero: D.hero
       }));
@@ -3143,11 +3143,11 @@ window.DATA.lights = [
       toast('الطلب اتسجل ووصل للمحل — رقم \u2068' + id + '\u2069');
     };
     const failed = function () {
-      order.stage = -1;
+      order.stage = -2;
       state.orders.unshift(order);
       state.lastOrderId = id;
       save(); location.hash = '#/order/' + id;
-      toast('الطلب ما وصلش للمحل — السلة لسه معاك');
+      toast('الطلب اتحفظ على جهازك — هيتبعت للمحل أول ما النت يرجع');
     };
     if (!window.__ORD) { failed(); return; }
     toast('بنبعت الطلب للمحل…');
@@ -3451,7 +3451,7 @@ window.DATA.lights = [
 
   /* ---------- الطلبات ---------- */
   const stageNames = ['اتسجل', 'بيتحضر', 'فى الطريق', 'اتسلم'];
-  const stageName = (s) => (s === -1 ? 'ما وصلش' : (stageNames[s] || 'اتسجل'));
+  const stageName = (s) => (s === -2 ? 'فى الانتظار' : (s === -1 ? 'ما وصلش' : (stageNames[s] || 'اتسجل')));
   function orderView(id) {
     const o = S.orders.find((x) => x.id === id) || S.orders[0]; if (!o) return '';
     const steps = stageNames.map((n, i) =>
@@ -3461,11 +3461,11 @@ window.DATA.lights = [
       '<span class="tag ' + (o.stage >= 3 ? 'ok' : 'warn') + '">' + stageName(o.stage) + '</span></div>' +
       '<div class="steps">' + steps + '</div>' +
       '<div class="small">' + (o.stage >= 3 ? 'اتسلم — نتمنى تكون عجبتك.' : ('الوصول المتوقع خلال ' + A.etaMinutes() + ' دقيقة من التسجيل')) + '</div>' +
-      (o.stage < 2 ? '<div class="row" style="margin-top:10px;gap:8px">' +
-      (o.stage === -1 ? '<div class="notice" style="border-color:#e8a9a9;color:#a11;font-weight:700">الطلب ما وصلش للمحل — النت قطع أو السيرفر مش متاح. سلتك لسه زى ما هى.</div>' +
-        '<div class="row" style="gap:8px;margin-top:8px"><button class="btn lime sm" data-retry="' + o.id + '">جرّب تانى</button>' +
-        ((D.brand && D.brand.phone) ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/' + String(D.brand.phone).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('طلب ' + o.id + ' — ' + (Array.isArray(o.items) ? o.items.map(function (i) { return i.name + ' x ' + i.qty; }).join('، ') : '') + ' — الإجمالى ' + o.total + ' ج.م') + '">ابعت الطلب واتساب</a>' : '') + '</div>' : '') +
-        '<button class="btn ghost sm" data-edit="' + o.id + '">عدّل الطلب</button></div>' :
+      (o.stage === -2 ? '<div class="notice" style="border-color:#f0d9a0;color:#8a6d1a;font-weight:700">الطلب محفوظ على جهازك — هيتبعت للمحل أول ما النت يرجع.</div>' +
+        '<div class="row" style="gap:8px;margin-top:8px"><button class="btn lime sm" data-retry="' + o.id + '">ابعت دلوقتى</button>' + ((D.brand && D.brand.phone) ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/' + String(D.brand.phone).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('طلب ' + o.id + ' — ' + (Array.isArray(o.items) ? o.items.map(function (i) { return i.name + ' x ' + i.qty; }).join('، ') : '') + ' — الإجمالى ' + o.total + ' ج.م') + '">ابعت واتساب</a>' : '') + '</div>' :
+        o.stage === -1 ? '<div class="notice" style="border-color:#e8a9a9;color:#a11;font-weight:700">الطلب ما وصلش للمحل — النت قطع أو السيرفر مش متاح. سلتك لسه زى ما هى.</div>' +
+        '<div class="row" style="gap:8px;margin-top:8px"><button class="btn lime sm" data-retry="' + o.id + '">جرّب تانى</button>' + ((D.brand && D.brand.phone) ? '<a class="btn ghost sm" target="_blank" rel="noopener" href="https://wa.me/' + String(D.brand.phone).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('طلب ' + o.id + ' — ' + (Array.isArray(o.items) ? o.items.map(function (i) { return i.name + ' x ' + i.qty; }).join('، ') : '') + ' — الإجمالى ' + o.total + ' ج.م') + '">ابعت واتساب</a>' : '') + '</div>' :
+        o.stage < 2 ? '<div class="row" style="margin-top:10px;gap:8px"><button class="btn ghost sm" data-edit="' + o.id + '">عدّل الطلب</button></div>' :
         '<div class="notice" style="margin-top:10px">بعد ما الطلب يخرج للتوصيل مينفعش يتعدل — كلّم الفرع من واتساب.</div>') +
       '</div>' +
       '<div class="panel"><h3>الأصناف</h3>' + (Array.isArray(o.items) ? o.items : []).map((it) =>
@@ -3947,14 +3947,24 @@ window.DATA.lights = [
       const rp = ((document.getElementById('rxPhone') || {}).value || '').trim();
       if (!rn || !rp) { A.toast('اكتب اسمك وتليفونك عشان الصيدلى يكلمك'); return; }
       S.cust = { name: rn, phone: rp };
+      const payload = { data: tmp.data, mime: tmp.mime, cust: { name: rn, phone: rp }, note: note };
+      const queueIt = function () {
+        S.rxq = S.rxq || [];
+        S.rxq.push({ at: Date.now(), payload: payload, note: note });
+        S.rx = S.rx || [];
+        S.rx.unshift({ id: 'فى الانتظار', at: 'الآن', note: note, file: 'روشتة محفوظة على الجهاز', status: 'فى الانتظار', quote: null, pending: true });
+        window.__RXTMP = null;
+        A.save(); A.toast('الروشتة محفوظة على جهازك — هتتبعت للصيدلى أول ما النت يرجع'); closeSheet();
+      };
+      if (!navigator.onLine) { queueIt(); return; }
       A.toast('بنرفع الروشتة للصيدلى…');
-      window.__RX.send({ data: tmp.data, mime: tmp.mime, cust: { name: rn, phone: rp }, note: note }).then(function (r) {
-        if (!r || !r.ok) { A.toast('الروشتة ما وصلتش للصيدلى — جرّب تانى'); return; }
+      window.__RX.send(payload).then(function (r) {
+        if (!r || !r.ok) { queueIt(); return; }
         S.rx = S.rx || [];
         S.rx.unshift({ id: r.id, at: 'الآن', note: note, file: 'روشتة-' + r.id + '.jpg', status: 'مستلمة', quote: null, srv: true });
         window.__RXTMP = null;
         A.save(); A.toast('الروشتة وصلت للصيدلى ✓'); closeSheet();
-      });
+      }).catch(queueIt);
       return;
     }
     if (t.dataset.rxq2) {
@@ -4516,6 +4526,28 @@ window.DATA.lights = [
       return SRV + '/img/' + SRV_APP + '/' + encodeURIComponent(id) + '?v=' + Date.now();
     } catch (e) { return ''; }
   }
+  async function rxQueueSync() {
+    const q = (S.rxq || []).slice();
+    if (!q.length) return;
+    let changed = false;
+    for (let i = 0; i < q.length; i++) {
+      const r = await window.__RX.send(q[i].payload);
+      if (r && r.ok) {
+        const ix = S.rxq.indexOf(q[i]);
+        if (ix >= 0) S.rxq.splice(ix, 1);
+        const pend = (S.rx || []).filter(function (x) { return x.pending; })[0];
+        if (pend) { pend.id = r.id; pend.status = 'مستلمة'; pend.pending = false; pend.srv = true; pend.file = 'روشتة-' + r.id + '.jpg'; }
+        changed = true;
+      }
+    }
+    if (changed) {
+      try { A.save(); } catch (e) {}
+      try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
+      try { A.toast('الروشتات المعلقة اتبعتت للصيدلى ✓'); } catch (e) {}
+    }
+  }
+  window.addEventListener('online', function () { setTimeout(rxQueueSync, 900); });
+  setInterval(function () { try { rxQueueSync(); } catch (e) {} }, 20000);
   async function srvRxSend(p) {
     try {
       const r = await fetch(SRV + '/rx', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, mime: p.mime, data: p.data, cust: p.cust || {}, note: p.note || '' }) });
@@ -4549,6 +4581,24 @@ window.DATA.lights = [
   }
   window.__RX = { send: srvRxSend, get: srvRxGet, list: srvRxsList, status: srvRxStatus };
   window.__SRV_BASE = SRV;
+  async function srvQueueSync() {
+    const list = (S.orders || []).filter(function (o) { return o && (o.stage === -2 || o.stage === -1); });
+    if (!list.length) return;
+    let any = false;
+    for (let i = 0; i < list.length; i++) {
+      const o = list[i];
+      const r = await srvOrderSend(o);
+      if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); any = true; }
+    }
+    if (any) {
+      try { A.save(); } catch (e) {}
+      try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
+      try { A.toast('الطلبات المعلقة اتبعتت للمحل ✓'); } catch (e) {}
+    }
+  }
+  window.__SYNC = srvQueueSync;
+  window.addEventListener('online', function () { setTimeout(srvQueueSync, 800); });
+  setInterval(function () { try { srvQueueSync(); } catch (e) {} }, 20000);
   async function srvOrderSend(o) {
     try {
       const r = await fetch(SRV + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, order: o }) });
