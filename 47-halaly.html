@@ -5341,6 +5341,21 @@ window.DATA.lights = [
     if (!hadCtrl) { hadCtrl = true; return; }
     reloadSoon();
   });
+  /* لو الرقم القديم الوهمى لسه محفوظ على الجهاز، نستبدله برقم الشركة */
+  function __fixPhone() {
+    try {
+      var A = window.APP, D = A && A.D;
+      if (!D || !D.brand) return;
+      var p = String(D.brand.phone || '').replace(/[^0-9]/g, '');
+      if (!p || p === '201000000000') {
+        D.brand.phone = '96565704145';
+        try { if (A.save) A.save(); } catch (e) {}
+        try { A.render(); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+  setTimeout(__fixPhone, 1200);
+  setTimeout(__fixPhone, 3500);
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('47-halaly-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
       try { reg.update(); } catch (e) {}
