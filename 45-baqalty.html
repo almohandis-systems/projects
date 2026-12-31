@@ -3150,18 +3150,17 @@ window.DATA.lights = [
       timeline: [{ stage: 0, at: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }]
     };
     const commit = function () {
-      // نقص المخزون بعد ما الطلب يوصل فعلًا
-      state.cart.forEach(function (it) {
-        const p = P(it.pid);
-        if (p && typeof p.stock === 'number') p.stock = Math.max(0, p.stock - (Number(it.qty) || 0));
-      });
+      // المخزون بيتخصم على السيرفر وقت استلام الطلب — مفيش خصم محلى عشان مايتخصمش مرتين
       state.orders.unshift(order);
       state.points += Math.round(Number(order.total || 0) / 10);
       state.lastOrderId = id;
       state.cart = []; state.coupon = null;
       save(); location.hash = '#/order/' + id;
       toast('الطلب اتسجل ووصل للمحل — رقم \u2068' + id + '\u2069');
-      try { if (window.__PUSH) window.__PUSH(); } catch (e) {}
+      (async function () {
+        try { await srvPull(); } catch (e) {}   // نقرا المخزون بعد ما السيرفر خصمه
+        try { if (window.__PUSH) await window.__PUSH(); } catch (e) {}
+      })();
     };
     const failed = function () {
       order.stage = -2;
@@ -4463,6 +4462,7 @@ window.DATA.lights = [
       if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); if (S.lastOrderId === o.id) { S.cart = []; S.coupon = null; } any = true; }
     }
     if (any) {
+      try { await srvPull(); } catch (e) {}   // الطلبات المعلقة خصمت المخزون على السيرفر — نقراه
       try { A.save(); } catch (e) {}
       try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
       try { A.toast('الطلبات المعلقة اتبعتت للمحل ✓'); } catch (e) {}
@@ -4674,8 +4674,16 @@ window.DATA.lights = [
   async function loadServerQuestions() {
     const box = document.getElementById('srvQList'), hint = document.getElementById('srvQHint');
     if (hint) hint.textContent = 'بيجيب…';
-    const r = await window.__Q.list();
+    let r = await window.__Q.list();
     if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (!r.questions.length) {   // السيرفر بيتأخر شوية بعد السؤال — بنعيد المحاولة لوحدنا
+      if (hint) hint.textContent = 'بستنى السؤال يظهر…';
+      for (let t = 0; t < 3 && !r.questions.length; t++) {
+        await new Promise(function (res) { setTimeout(res, 5000); });
+        r = await window.__Q.list();
+        if (!r.ok) break;
+      }
+    }
     if (hint) hint.textContent = r.questions.length + ' سؤال';
     if (!box) return;
     if (!r.questions.length) { box.innerHTML = '<div class="small">مفيش أسئلة لسه.</div>'; return; }
