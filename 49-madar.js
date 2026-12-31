@@ -9600,16 +9600,36 @@
       return [...map.values()].sort((a, b) => b.total - a.total).slice(0, 5);
     }, [s.invoices]);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-stack", children: [
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-hero-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-eyebrow", children: "\u0627\u0644\u064A\u0648\u0645" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("h2", { children: shift ? "\u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0634\u063A\u0627\u0644\u0629 \u0645\u0646 " + clock(shift.openedAt) : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629" }),
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("p", { children: shift ? "\u0627\u0644\u062F\u0631\u062C \u0641\u064A\u0647 " + money(t.expected, s.settings.currency) + " \u0645\u062A\u0648\u0642\u0639\u060C \u0648" + t.count + " \u0641\u0648\u0627\u062A\u064A\u0631 \u0627\u062A\u0633\u062C\u0644\u062A \u0641\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u062F\u064A." : "\u0627\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629 \u0639\u0634\u0627\u0646 \u062A\u0642\u062F\u0631 \u062A\u0628\u064A\u0639\u060C \u0648\u0627\u0644\u062F\u0631\u062C \u064A\u062A\u062D\u0633\u0628 \u0635\u062D \u0622\u062E\u0631 \u0627\u0644\u064A\u0648\u0645." })
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-hero-card md-hero-2", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-hero-top", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "md-hero-pill", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("i", { className: "md-dot" + (shift ? " is-on" : "") }),
+            shift ? "\u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629 \xB7 " + clock(shift.openedAt) : "\u0645\u0641\u064A\u0634 \u0648\u0631\u062F\u064A\u0629 \u0645\u0641\u062A\u0648\u062D\u0629"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-eyebrow", children: "\u0627\u0644\u064A\u0648\u0645" })
         ] }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-hero-actions", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { variant: "primary", onClick: () => go("register"), children: "\u0627\u0628\u062F\u0623 \u0628\u064A\u0639" }),
-          shift ? /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { onClick: () => go("shift"), children: "\u0625\u063A\u0644\u0627\u0642 \u0627\u0644\u0648\u0631\u062F\u064A\u0629" }) : /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Btn, { onClick: () => go("shift"), children: "\u0641\u062A\u062D \u0648\u0631\u062F\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-hero-big", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-hero-label", children: "\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u064A\u0648\u0645" }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(t.cash + t.card + t.credit, s.settings.currency) })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-hero-mini", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0643\u0627\u0634 \u0628\u0627\u0644\u062F\u0631\u062C" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(t.expected, s.settings.currency) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0645\u062A\u0648\u0633\u0637 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: money(t.count ? Math.round((t.cash + t.card + t.credit) / t.count) : 0, s.settings.currency) })
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { children: [
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: "\u0641\u0648\u0627\u062A\u064A\u0631" }),
+            /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("b", { children: t.count })
+          ] })
         ] })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-cta-gold", onClick: () => go("register"), children: [
+        "\u0628\u064A\u0639 \u062C\u062F\u064A\u062F ",
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-cta-plus", children: "+" })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-stats", children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0648\u0631\u062F\u064A\u0629", value: money(t.cash + t.card + t.credit, s.settings.currency), sub: t.count + " \u0641\u0648\u0627\u062A\u064A\u0631" }),
