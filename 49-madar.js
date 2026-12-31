@@ -7514,7 +7514,22 @@
     }
   }
   function StoreProvider({ children }) {
-    const [s, set] = (0, import_react.useState)(() => madarLoad() || seed("restaurant"));
+    const clean = (st) => ({
+      ...st,
+      invoices: [],
+      clients: [],
+      suppliers: [],
+      purchases: [],
+      shifts: [],
+      tables: st.tables.map((t) => ({ ...t, lines: [] })),
+      holds: [],
+      cart: [],
+      discount: 0,
+      clientId: void 0,
+      tableId: void 0,
+      seq: 1e3
+    });
+    const [s, set] = (0, import_react.useState)(() => madarLoad() || clean(seed("restaurant")));
     (0, import_react.useEffect)(() => {
       try {
         localStorage.setItem(MADAR_KEY, JSON.stringify(s));
