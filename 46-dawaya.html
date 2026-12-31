@@ -3054,7 +3054,7 @@ window.DATA.lights = [
       localStorage.setItem(KEY, JSON.stringify({
         addressId: state.addressId, modeId: state.modeId, cart: state.cart, cust: state.cust,
         favs: state.favs, orders: state.orders, points: state.points, coupon: state.coupon,
-        questions: state.questions, health: state.health,
+        questions: state.questions, health: state.health, rx: state.rx,
         themeId: state.themeId, light: state.light, imgs: state.imgs, content: state.content,
         products: D.products, addresses: D.addresses, modes: D.modes, brand: D.brand, hero: D.hero
       }));
@@ -3634,6 +3634,9 @@ window.DATA.lights = [
       return '<button class="close" data-close>✕</button><div class="grab"></div><h3>ارفع روشتة</h3>' +
         '<div class="small">صوّر الروشتة بالكاميرا أو ارفعها من الجهاز — الصيدلى يراجعها ويبعتلك التسعيرة قبل التحضير.</div>' +
         '<label class="upload" style="display:block;margin-top:14px"><input type="file" accept="image/*" id="rxFile">📷 اضغط لتصوير أو رفع الروشتة (JPG/PNG/PDF)</label>' +
+        '<div class="lbl" style="margin-top:14px">اسمك وتليفونك</div>' +
+        '<input class="field" id="rxName" placeholder="الاسم" value="' + esc((S.cust && S.cust.name) || '') + '" style="margin-bottom:8px">' +
+        '<input class="field" id="rxPhone" inputmode="tel" placeholder="رقم التليفون" value="' + esc((S.cust && S.cust.phone) || '') + '">' +
         '<div class="lbl" style="margin-top:14px">ملاحظات للصيدلى</div><textarea class="field" id="rxNote" placeholder="مثال: الروشتة للأطفال، أو عايز بدائل أرخص"></textarea>' +
         '<div class="notice" style="margin-top:12px">الصيدلى بيراجع الروشتة فى ١٠ دقايق ويبعتلك التسعيرة على الواتساب قبل أى تحضير — ومفيش أى دواء بيوصلك من غير تأكيدك.</div>' +
         '<button class="btn lime" style="margin-top:12px" data-rx-submit="1">ابعت الروشتة للصيدلى</button>';
@@ -3944,8 +3947,12 @@ window.DATA.lights = [
       const note = (document.getElementById('rxNote') || {}).value || 'بدون ملاحظات';
       const tmp = window.__RXTMP;
       if (!tmp || !tmp.data) { A.toast('ارفع صورة الروشتة الأول'); return; }
+      const rn = ((document.getElementById('rxName') || {}).value || '').trim();
+      const rp = ((document.getElementById('rxPhone') || {}).value || '').trim();
+      if (!rn || !rp) { A.toast('اكتب اسمك وتليفونك عشان الصيدلى يكلمك'); return; }
+      S.cust = { name: rn, phone: rp };
       A.toast('بنرفع الروشتة للصيدلى…');
-      window.__RX.send({ data: tmp.data, mime: tmp.mime, cust: (S.cust || {}), note: note }).then(function (r) {
+      window.__RX.send({ data: tmp.data, mime: tmp.mime, cust: { name: rn, phone: rp }, note: note }).then(function (r) {
         if (!r || !r.ok) { A.toast('الروشتة ما وصلتش للصيدلى — جرّب تانى'); return; }
         S.rx = S.rx || [];
         S.rx.unshift({ id: r.id, at: 'الآن', note: note, file: 'روشتة-' + r.id + '.jpg', status: 'مستلمة', quote: null, srv: true });
@@ -4487,7 +4494,10 @@ window.DATA.lights = [
     const m = (S && S.imgs) || {};
     for (const k in m) {
       const v = m[k];
-      if (typeof v === 'string' && v.indexOf('data:') !== 0 && v.indexOf('blob:') !== 0 && v.indexOf('http') === 0) o[k] = v;
+      if (typeof v === 'string' && v.indexOf('http') === 0) {
+        const mm = /[?&]v=([0-9]+)/.exec(v);
+        o[k] = mm ? mm[1] : '1';
+      }
     }
     return o;
   }
@@ -4649,7 +4659,10 @@ window.DATA.lights = [
       if (s.themeId) S.themeId = s.themeId;
       if (s.light) S.light = s.light;
       if (s.textScale) S.textScale = s.textScale;
-      if (s.imgs && typeof s.imgs === 'object') { S.imgs = Object.assign({}, S.imgs || {}, s.imgs); }
+      if (s.imgs && typeof s.imgs === 'object') {
+        S.imgs = S.imgs || {};
+        for (const k in s.imgs) { S.imgs[k] = SRV + '/img/' + SRV_APP + '/' + encodeURIComponent(k) + '?v=' + String(s.imgs[k] || '1'); }
+      }
       try { A.save(); } catch (e) {}   // نثبّت إعدادات السيرفر فى تخزين الجهاز
       try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
       window.__srvPulled = (s.savedAt || 'yes');
