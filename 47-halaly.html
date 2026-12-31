@@ -4649,7 +4649,7 @@ window.DATA.lights = [
     if (!/^[0-9]{4,}$/.test(v)) { if (h) h.textContent = 'أرقام بس'; return; }
     if (h) h.textContent = 'بيتحقق…';
     const r = await srvPost(v, JSON.stringify({ app: SRV_APP, settings: { __verify: 1 } }));
-    if (r.ok) { srvSetPass(v); if (h) h.textContent = 'اتفتحت ✓'; try { render(); } catch (e) {} }
+    if (r.ok) { srvSetPass(v); if (h) h.textContent = 'اتفتحت ✓'; try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {} }
     else if (r.code === 401) { if (h) h.textContent = 'كلمة السر غلط'; }
     else if (r.code === 429) { if (h) h.textContent = 'مقفول ١٥ دقيقة بعد محاولات غلط'; }
     else { if (h) h.textContent = 'مش قادر أوصل للسيرفر (' + r.code + ')'; }
@@ -4726,7 +4726,7 @@ window.DATA.lights = [
       if (s.textScale) S.textScale = s.textScale;
       if (s.imgs && typeof s.imgs === 'object') { S.imgs = Object.assign({}, S.imgs || {}, s.imgs); }
       try { A.save(); } catch (e) {}   // نثبّت إعدادات السيرفر فى تخزين الجهاز
-      if (typeof render === 'function') render();
+      try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
       window.__srvPulled = (s.savedAt || 'yes');
     } catch (e) {}
   }
