@@ -2846,6 +2846,52 @@ window.SIM_AUDIO = {
   /* ── owner / dev ── */
   const SRV = 'https://almohandis-app-brain.almohandissystems.workers.dev';
   const ownerPass = () => { try { return localStorage.getItem('marhaba.ownerpass') || ''; } catch (e) { return ''; } };
+  /* ── حجوزات على السيرفر: طابور أوفلاين + مزامنة تلقائية ── */
+  async function rsvSend(r) {
+    try {
+      const res = await fetch(SRV + '/resv', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: 'marhaba', rsv: r }) });
+      let j = null; try { j = await res.json(); } catch (e) {}
+      return { ok: res.ok, code: res.status, json: j };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  async function rsvList() {
+    const p = ownerPass();
+    if (!p) return { ok: false, code: 0, resvs: [] };
+    try {
+      const res = await fetch(SRV + '/resvs?app=marhaba', { headers: { 'x-owner-pass': p } });
+      if (res.status === 401) { try { localStorage.removeItem('marhaba.ownerpass'); } catch (e) {} return { ok: false, code: 401, resvs: [] }; }
+      const j = await res.json();
+      return { ok: res.ok, code: res.status, resvs: (j && j.resvs) || [] };
+    } catch (e) { return { ok: false, code: -1, resvs: [] }; }
+  }
+  function saveResv(r) {
+    if (!r) return;
+    state.reservations.unshift(r);
+    save();
+    rsvSend(r).then(function (res) {
+      const cur = state.reservations.find(function (x) { return x.id === r.id; });
+      if (!cur) return;
+      if (res && res.ok) { cur.sync = 1; save(); }
+      else { cur.sync = -2; save(); try { toast('الحجز اتحفظ على الجهاز — هيتبعت للمطعم أول ما النت يرجع'); } catch (e) {} }
+    }).catch(function () {
+      const cur = state.reservations.find(function (x) { return x.id === r.id; });
+      if (cur) { cur.sync = -2; save(); }
+    });
+  }
+  async function rsvSync() {
+    const q = (state.reservations || []).filter(function (x) { return x && (x.sync === -2 || x.sync === -1); });
+    if (!q.length) return;
+    let any = false;
+    for (let i = 0; i < q.length; i++) {
+      const res = await rsvSend(q[i]);
+      if (res && res.ok) { q[i].sync = 1; any = true; }
+    }
+    if (any) { save(); try { render(); } catch (e) {} try { toast('الحجوزات المعلقة اتبعتت للمطعم ✓'); } catch (e) {} }
+  }
+  window.__RSVQ = { send: rsvSend, list: rsvList, sync: rsvSync };
+  window.addEventListener('online', function () { setTimeout(function () { try { rsvSync(); } catch (e) {} }, 900); });
+  setInterval(function () { try { rsvSync(); } catch (e) {} }, 20000);
+
   function lockView() {
     return '<div class="card" style="max-width:460px;margin:40px auto"><h3>لوحة المالك</h3>' +
       '<div class="hint">محمية بكلمة سر المالك. اكتبها مرة واحدة والجهاز يفضل مفتوح.</div>' +
@@ -2868,6 +2914,29 @@ window.SIM_AUDIO = {
     if (e.target && e.target.id === 'mhLockGo') { lockOpen(); }
   }, true);
 
+  async function loadServerResvs() {
+    const box = document.getElementById('srvRsvList'), hint = document.getElementById('srvRsvHint');
+    if (hint) hint.textContent = 'بيجيب…';
+    let r = await rsvList();
+    if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (!r.resvs.length) {
+      if (hint) hint.textContent = 'بستنى الحجوزات تظهر…';
+      for (let t = 0; t < 3 && !r.resvs.length; t++) {
+        await new Promise(function (res) { setTimeout(res, 5000); });
+        r = await rsvList();
+        if (!r.ok) break;
+      }
+    }
+    if (hint) hint.textContent = r.resvs.length + ' حجز';
+    if (!box) return;
+    if (!r.resvs.length) { box.innerHTML = '<div class="note">مفيش حجوزات على السيرفر لسه.</div>'; return; }
+    box.innerHTML = '<table class="tbl"><thead><tr><th>الحجز</th><th>العميل</th><th>الموعد</th><th>أفراد</th><th>المصدر</th></tr></thead><tbody>' +
+      r.resvs.map(function (x) {
+        return '<tr><td><b>' + esc(String(x.id || '')) + '</b></td><td>' + esc(String(x.name || '')) + '<div class="note">' + esc(String(x.phone || '')) + '</div></td>' +
+          '<td class="note">' + esc(String(x.date || '')) + ' — ' + esc(String(x.time || '')) + '</td><td>' + esc(String(x.guests || '')) + '</td><td class="note">' + esc(String(x.src || '')) + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
   function ownerView() {
     return shell(top('لوحة المالك', 'كل حاجة بتتطبق فوراً على مرحبا') +
       '<div class="grid g2"><div class="card"><h3>المطعم والصوت</h3>' +
@@ -2886,7 +2955,11 @@ window.SIM_AUDIO = {
           '<div class="between" style="padding:4px 0"><span>خط المكالمات</span><span class="tag ok">مستقر</span></div>' +
           '<div class="between" style="padding:4px 0"><span>التعرف على الكلام</span><span class="tag ok">٩٨٪ دقة</span></div>' +
           '<div class="between" style="padding:4px 0"><span>واتساب</span><span class="tag ok">متصل</span></div>' +
-          '<div class="between" style="padding:4px 0"><span>آخر نسخة</span><span class="tag">اليوم ٣:٣٠ م</span></div></div></div></div>');
+          '<div class="between" style="padding:4px 0"><span>آخر نسخة</span><span class="tag">اليوم ٣:٣٠ م</span></div></div></div></div>' +
+      '<div class="card" style="margin-top:12px"><h3>حجوزات واردة من السيرفر</h3>' +
+        '<div class="hint">الحجوزات اللى بتوصل من أى جهاز — من الموقع أو من مكالمة. بتتزامن لوحدها لما النت يرجع.</div>' +
+        '<div class="row" style="gap:8px;margin:8px 0"><button class="btn teal sm" data-srvrsv="1">جلب الحجوزات</button><span class="note" id="srvRsvHint">—</span></div>' +
+        '<div id="srvRsvList"></div></div>');
   }
 
   function devView() {
@@ -3018,7 +3091,7 @@ window.SIM_AUDIO = {
       if (play) { play.disabled = false; play.textContent = '▶ ابدأ تانى'; }
       if (stop) stop.disabled = true;
       const r = { id: 'RSV-483', name: 'عميل مكالمة تجريبية', phone: '0100 000 0000', date: 'بكرة ٣١ ديسمبر', time: '١٠:٠٠ م', guests: 6, area: 'تراس', note: 'من مكالمة تجريبية', src: 'مكالمة تجريبية' };
-      if (!state.reservations.some((x) => x.id === r.id)) { state.reservations.unshift(r); save(); }
+      if (!state.reservations.some((x) => x.id === r.id)) { saveResv(r); }
       state.calls.unshift({ id: 'C-1042', name: 'عميل مكالمة تجريبية', phone: '0100 000 0000', at: 'النهاردة الآن', dur: '٠:٥٥', kind: 'حجز', ok: true, sentiment: 'راضى', summary: 'حجز ٦ أفراد بكرة ١٠ م على التراس.', turns: SIM.slice() });
       save();
       const res = $('#simResult');
@@ -3131,7 +3204,7 @@ window.SIM_AUDIO = {
       if (!LIVE.ctx.time) { speakReply('تمام، ' + LIVE.ctx.guests + ' أفراد. الساعة كام تحب؟'); return; }
       const id = 'RSV-' + (490 + state.reservations.length);
       const r = { id: id, name: 'عميل مكالمة', phone: '—', date: LIVE.ctx.date || 'النهاردة', time: LIVE.ctx.time, guests: LIVE.ctx.guests, area: LIVE.ctx.area || 'داخلى', note: 'من مكالمة صوتية', src: 'مكالمة' };
-      state.reservations.unshift(r);
+      saveResv(r);
       state.calls.unshift({ id: 'C-' + (1050 + state.calls.length), name: 'عميل مكالمة', phone: '—', at: 'النهاردة الآن', dur: '—', kind: 'حجز', ok: true, sentiment: 'راضى', summary: 'حجز ' + r.guests + ' أفراد ' + r.date + ' ' + r.time + ' ' + r.area, turns: LIVE.turns.map((x) => [x.role === 'user' ? 'user' : 'bot', x.content]) });
       save();
       LIVE.pending = null; LIVE.ctx = {};
@@ -3361,6 +3434,7 @@ window.SIM_AUDIO = {
       setTimeout(function () { const q = $('#faqQ'), a = $('#faqA'); if (q) q.value = fq.q; if (a) { a.value = fq.a; a.focus(); } }, 80);
       return;
     }
+    if (d.srvrsv != null) { loadServerResvs(); return; }
     if (d.delres != null) {
       const ix = state.reservations.findIndex(function (x) { return String(x.id) === String(d.delres); });
       if (ix >= 0) { state.reservations.splice(ix, 1); save(); toast('الحجز اتحذف'); render(); }
@@ -3378,8 +3452,8 @@ window.SIM_AUDIO = {
       const name = $('#rName').value.trim(), phone = $('#rPhone').value.trim();
       if (!name || !phone) { toast('الاسم والموبايل مطلوبين'); return; }
       const id = 'RSV-' + (484 + state.reservations.length);
-      state.reservations.unshift({ id: id, name: name, phone: phone, date: $('#rDate').value || '—', time: $('#rTime').value || '—', guests: Number($('#rGuests').value) || 2, area: $('#rArea').value, note: '—', src: 'يدوى' });
-      save(); toast('الحجز اتضاف'); location.hash = '#/confirm/' + id; return;
+      saveResv({ id: id, name: name, phone: phone, date: $('#rDate').value || '—', time: $('#rTime').value || '—', guests: Number($('#rGuests').value) || 2, area: $('#rArea').value, note: '—', src: 'يدوى' });
+      toast('الحجز اتضاف'); location.hash = '#/confirm/' + id; return;
     }
     if ('save' in d) {
       state.settings.client = $('#setClient').value.trim() || state.settings.client;
