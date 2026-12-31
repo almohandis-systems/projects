@@ -8141,6 +8141,16 @@
       }
     );
   }
+  function prodIcon(cat) {
+    const c = String(cat || "");
+    if (/مشروب|قهوة|شاى|عصير|كافيه/.test(c)) return "\u2615";
+    if (/حلو|حلوى|كيك|ديسر/.test(c)) return "\u{1F370}";
+    if (/أكل|اكل|طعام|وجب/.test(c)) return "\u{1F37D}\uFE0F";
+    if (/إضاف|اضاف/.test(c)) return "\u2728";
+    if (/دور|كورس|تعليم/.test(c)) return "\u{1F393}";
+    if (/اشتراك/.test(c)) return "\u{1F3AB}";
+    return "\u{1F6CD}\uFE0F";
+  }
   function RegisterScreen() {
     const { s, add, inc, dec, drop, clearCart, setDiscount, setCartClient, pay, hold, resume } = useApp();
     const cur = s.settings.currency;
@@ -8186,12 +8196,14 @@
           ] }, h.id))
         ] }) : null,
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-prodgrid", children: [
-          shown.map((p) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "md-prod" + (p.qty <= 0 ? " is-out" : ""), onClick: () => add(p.id), children: [
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "md-prod-cat", children: p.cat }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: p.name }),
-            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "md-prod-foot", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { children: money(p.price, cur) }),
-              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { children: p.qty < 900 ? p.qty + " " + p.unit : "\u062E\u062F\u0645\u0629" })
+          shown.map((p, idx) => /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("button", { type: "button", className: "md-prod" + (p.qty <= 0 ? " is-out" : ""), onClick: () => add(p.id), children: [
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { className: "md-prod-img md-img-" + idx % 4, "aria-hidden": "true", children: prodIcon(p.cat) }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "md-prod-body", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: p.name }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "md-prod-foot", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("em", { children: money(p.price, cur) }),
+                /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("i", { className: "md-plus", children: "+" })
+              ] })
             ] })
           ] }, p.id)),
           !shown.length ? /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Empty, { title: "\u0645\u0641\u064A\u0634 \u0646\u062A\u064A\u062C\u0629", text: "\u062C\u0631\u0651\u0628 \u0627\u0633\u0645 \u062A\u0627\u0646\u064A \u0623\u0648 \u0635\u0646\u0641 \u0645\u0646 \u0642\u0633\u0645 \u0645\u062E\u062A\u0644\u0641." }) : null
