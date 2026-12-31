@@ -109,8 +109,8 @@ h1,h2,h3{margin:0}
 .pcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:6px;position:relative}
 .pcard .thumb{background:var(--cream);border-radius:14px;height:104px;display:grid;place-items:center;font-size:44px;position:relative;overflow:hidden}
 .pcard .thumb .badge{position:absolute;top:6px;right:6px}
-.pcard .fav{position:absolute;top:6px;left:6px;width:28px;height:28px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink-3);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-.pcard .fav svg{width:15px;height:15px;stroke:currentColor;fill:none}
+.pcard .fav{position:absolute;top:6px;left:6px;width:44px;height:44px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--ink-3);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.pcard .fav svg{width:20px;height:20px;stroke:currentColor;fill:none}
 .pcard .fav.on{color:var(--orange)}
 .pcard .fav.on svg{fill:var(--orange);stroke:var(--orange)}
 .pcard .name{font-size:13px;font-weight:600;color:var(--ink);line-height:1.3;min-height:34px}
@@ -119,8 +119,8 @@ h1,h2,h3{margin:0}
 .price{font-size:14.5px;font-weight:800;color:var(--green);white-space:nowrap}
 .price .cur{font-size:10.5px;font-weight:600;color:var(--ink-2);margin-inline-start:2px}
 .price-old{font-size:11px;color:var(--ink-3);text-decoration:line-through;margin-inline-start:4px}
-.addbtn{width:32px;height:32px;border-radius:11px;background:var(--green);color:#fff;display:grid;place-items:center;flex:0 0 auto}
-.addbtn svg{width:16px;height:16px}
+.addbtn{width:44px;height:44px;border-radius:14px;background:var(--green);color:#fff;display:grid;place-items:center;flex:0 0 auto}
+.addbtn svg{width:20px;height:20px}
 .addbtn.lime{background:var(--lime);color:var(--green)}
 .stockline{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink-3)}
 .stockline .dotv{width:6px;height:6px;border-radius:50%;background:var(--ok)}
@@ -2915,7 +2915,7 @@ window.DATA.lights = [
 ];
 
 /* ==== core.js ==== */
-/* بقالتي — منطق التطبيق (نسخة عرض تعمل من غير سيرفر) */
+/* دوايا — منطق التطبيق (نسخة عرض تعمل من غير سيرفر) */
 (function () {
   const D = window.DATA;
   const DEF_ADDRS = JSON.parse(JSON.stringify(D.addresses || []));
@@ -3243,7 +3243,7 @@ window.DATA.lights = [
 })();
 
 /* ==== views.js ==== */
-/* بقالتي — الشاشات */
+/* دوايا — الشاشات */
 (function () {
   const A = window.APP, D = A.D, S = A.state;
   const ic = (id, cls) => '<svg class="' + (cls || '') + '" aria-hidden="true"><use href="#i-' + id + '"/></svg>';
@@ -3428,7 +3428,7 @@ window.DATA.lights = [
       '<input class="field" id="custName" data-cust="name" placeholder="الاسم" value="' + esc((S.cust && S.cust.name) || '') + '" style="margin-bottom:8px">' +
       '<input class="field" id="custPhone" data-cust="phone" inputmode="tel" placeholder="رقم التليفون" value="' + esc((S.cust && S.cust.phone) || '') + '">' +
       '<div class="lbl">طريقة الدفع</div><div class="chiprow" id="payRow">' +
-      '<button class="chip on" data-pay="cash">كاش عند الاستلام</button><button class="chip" data-pay="card">كارت عند الاستلام</button><button class="chip" data-pay="wallet">محفظة بقالتي</button></div>' +
+      '<button class="chip on" data-pay="cash">كاش عند الاستلام</button><button class="chip" data-pay="card">كارت عند الاستلام</button><button class="chip" data-pay="wallet">محفظة دوايا</button></div>' +
       '<div class="lbl">ميعاد التوصيل</div><div class="chiprow" id="slotRow">' +
       [['now', 'فورى (' + A.etaMinutes() + ' د)'], ['today', 'النهاردة ٦–٨ م'], ['tomorrow', 'بكرة الصبح']].map((sl) =>
         '<button class="chip ' + (((S.slot || 'now') === sl[0]) ? 'on' : '') + '" data-slot="' + sl[0] + '">' + sl[1] + '</button>').join('') + '</div>' +
@@ -3503,7 +3503,7 @@ window.DATA.lights = [
   function account() {
     return '<div class="wrap"><section class="sec" style="margin-top:12px">' +
       '<div class="panel" style="margin:0;background:var(--green);color:#fff;border:0">' +
-      '<div class="between"><div><div class="tiny" style="color:#BFD6CB">نقاط بقالتي</div><div style="font-size:28px;font-weight:800;color:var(--lime)">' + A.num(S.points) + '</div>' +
+      '<div class="between"><div><div class="tiny" style="color:#BFD6CB">نقاط دوايا</div><div style="font-size:28px;font-weight:800;color:var(--lime)">' + A.num(S.points) + '</div>' +
       '<div class="tiny" style="color:#BFD6CB">تساوى ' + Math.round(S.points / 10) + ' ج.م خصم على الطلب الجاى</div></div><span style="font-size:40px">🏅</span></div></div>' +
       '<div class="lbl">شاراتك</div><div class="chiprow"><span class="chip on">مشترى منتظم</span><span class="chip on">وفر ١٠٠ ج.م</span><span class="chip">٥ طلبات</span></div>' +
       '<div class="lbl">عناوينى</div><div class="stack">' + D.addresses.map((a) =>
@@ -3516,12 +3516,12 @@ window.DATA.lights = [
       '<div class="stack"><button class="btn ghost" data-nav="orders">طلباتى السابقة</button>' +
       '<button class="btn ghost" data-nav="data">بياناتك (JSON حى)</button>' +
       '<button class="btn ghost" data-nav="track">صفحة تتبع عامة</button>' +
-      '<button class="btn lime" data-nav="owner">لوحة تحكم المالك</button>' +
+      (window.__LOCK && window.__LOCK.on() ? '<button class="btn lime" data-nav="owner">لوحة تحكم المالك</button>' +
       '<button class="btn ghost" data-nav="dev">لوحة تحكم المطور</button>' +
-      '<button class="btn ghost" data-nav="admin">تحليلات المتجر</button>' +
+      '<button class="btn ghost" data-nav="admin">تحليلات المتجر</button>' : '') +
       '<button class="btn ghost" data-sheet="features">نقاط التميّز</button>' +
       '<button class="btn ghost" data-reset="1" style="color:var(--bad)">مسح كل البيانات</button></div>' +
-      '<div class="rtl-note">بقالتي — من ALMOHANDIS SYSTEMS.</div></section></div>';
+      '<div class="rtl-note">دوايا — من ALMOHANDIS SYSTEMS.</div></section></div>';
   }
 
 
@@ -3777,7 +3777,7 @@ window.DATA.lights = [
 })();
 
 /* ==== main.js ==== */
-/* بقالتي — الراوتر والأحداث */
+/* دوايا — الراوتر والأحداث */
 (function () {
   const A = window.APP, U = window.UI, S = A.state, D = A.D;
   const app = document.getElementById('app');
@@ -3813,9 +3813,9 @@ window.DATA.lights = [
     else if (r.name === 'deals') html = U.deals();
     else if (r.name === 'recipes') html = U.recipes();
     else if (r.name === 'account') html = U.account();
-    else if (r.name === 'admin') html = U.admin();
-    else if (r.name === 'owner') html = window.CTRL ? window.CTRL.ownerView() : '';
-    else if (r.name === 'dev') html = window.CTRL ? window.CTRL.devView() : '';
+    else if (r.name === 'admin') html = (window.__LOCK && !window.__LOCK.on()) ? window.__LOCK.lockView() : U.admin();
+    else if (r.name === 'owner') html = (window.__LOCK && !window.__LOCK.on()) ? window.__LOCK.lockView() : (window.CTRL ? window.CTRL.ownerView() : '');
+    else if (r.name === 'dev') html = (window.__LOCK && !window.__LOCK.on()) ? window.__LOCK.lockView() : (window.CTRL ? window.CTRL.devView() : '');
     else if (r.name === 'data') html = U.dataView();
     else if (r.name === 'track') html = U.trackView(r.param);
     else if (r.name === 'invoice') html = U.invoiceView(r.param);
@@ -4352,7 +4352,7 @@ window.DATA.lights = [
 })();
 
 /* ==== controls.js ==== */
-/* بقالتي — لوحة تحكم المالك + لوحة تحكم المطور */
+/* دوايا — لوحة تحكم المالك + لوحة تحكم المطور */
 (function () {
   const A = window.APP, D = A.D, S = A.state;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -4459,6 +4459,27 @@ window.DATA.lights = [
     } catch (e) { return { ok: false, code: -1 }; }
   }
   window.__ORD = { send: srvOrderSend, list: srvOrdersGet, stage: srvOrderStage };
+  function lockView() {
+    return '<div class="wrap"><div class="ctl"><div class="ctl-card" style="max-width:460px;margin:30px auto">' +
+      '<h3>لوحة المالك</h3><div class="hint">محمية بكلمة سر المالك. اكتبها مرة واحدة والجهاز يفضل مفتوح.</div>' +
+      '<div class="row" style="gap:8px;margin-top:10px"><input class="inp" id="lockPass" type="password" inputmode="numeric" autocomplete="off" placeholder="كلمة سر المالك" style="flex:1">' +
+      '<button class="btn lime sm" data-ctl="lock-open">فتح</button></div>' +
+      '<div class="tiny" id="lockHint" style="margin-top:8px"></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn ghost sm" data-nav="account">رجوع للحساب</button></div>' +
+      '</div></div></div>';
+  }
+  async function lockOpen() {
+    const inp = document.getElementById('lockPass'), h = document.getElementById('lockHint');
+    const v = ((inp && inp.value) || '').trim();
+    if (!/^[0-9]{4,}$/.test(v)) { if (h) h.textContent = 'أرقام بس'; return; }
+    if (h) h.textContent = 'بيتحقق…';
+    const r = await srvPost(v, JSON.stringify({ app: SRV_APP, settings: { __verify: 1 } }));
+    if (r.ok) { srvSetPass(v); if (h) h.textContent = 'اتفتحت ✓'; try { render(); } catch (e) {} }
+    else if (r.code === 401) { if (h) h.textContent = 'كلمة السر غلط'; }
+    else if (r.code === 429) { if (h) h.textContent = 'مقفول ١٥ دقيقة بعد محاولات غلط'; }
+    else { if (h) h.textContent = 'مش قادر أوصل للسيرفر (' + r.code + ')'; }
+  }
+  window.__LOCK = { on: function () { return !!srvPass(); }, lockView: lockView, open: lockOpen };
   async function srvPush(pass) {
     const p = pass || srvPass();
     if (!p) return { ok: false, code: 0 };
@@ -4708,12 +4729,13 @@ window.DATA.lights = [
 
   /* ---------------- لوحة المطور ---------------- */
   function devView() {
-    if (!ctl.devOk) {
+    if (!(window.__LOCK && window.__LOCK.on())) { return window.__LOCK ? window.__LOCK.lockView() : ''; }
+    if (false) {
       return '<div class="wrap"><div class="backline" data-nav="account">› رجوع للحساب</div><div class="ctl"><div class="ctl-card"><h3>لوحة تحكم المطور</h3>' +
         '<div class="hint">منطقة مقفولة — للمطور فقط (ALMOHANDIS SYSTEMS).</div>' +
         '<div class="lbl">رمز الدخول</div><input class="field" id="devPin" type="password" inputmode="numeric" placeholder="••••">' +
         '<button class="btn lime" style="margin-top:12px" data-ctl="dev-unlock">دخول</button>' +
-        '<div class="rtl-note">التجربة: الرمز ٢٤٦٨</div></div></div></div>';
+        '<div class="rtl-note">منطقة مقفولة — للمطور فقط.</div></div></div></div>';
     }
     const h = S.health;
     const rows = [['catalog', 'الكتالوج متزامن'], ['email', 'إشعارات البريد للمالك'], ['payment', 'بوابة الدفع'], ['printer', 'طابعة الفواتير'], ['stock', 'تحديث المخزون']];
@@ -4790,6 +4812,7 @@ window.DATA.lights = [
     root.addEventListener('click', (e) => {
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
+      if (a === 'lock-open') { if (window.__LOCK) window.__LOCK.open(); return; }
       if (a === 'srv-orders') { loadServerOrders(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
@@ -4818,7 +4841,7 @@ window.DATA.lights = [
       else if (a === 'health') { S.health[t.dataset.k] = !S.health[t.dataset.k]; A.save(); refresh(); }
       else if (a === 'dev-unlock') {
         const pin = (document.getElementById('devPin') || {}).value || '';
-        if (pin.trim() === '2468' || pin.trim() === '٢٤٦٨') { ctl.devOk = true; refresh(); }
+        if (false) { }
         else A.toast('الرمز غلط');
       }
       else if (a === 'export') {
@@ -4841,7 +4864,7 @@ window.DATA.lights = [
 })();
 
 /* ==== scan.js ==== */
-/* بقالتي — ماسح الباركود الحقيقى (كاميرا + ZXing + إدخال يدوى) */
+/* دوايا — ماسح الباركود الحقيقى (كاميرا + ZXing + إدخال يدوى) */
 (function () {
   var stream = null, reader = null, video = null, running = false, lastHit = 0, lastCode = '';
 
