@@ -4392,7 +4392,9 @@ window.DATA.lights = [
       if (s.themeId) S.themeId = s.themeId;
       if (s.light) S.light = s.light;
       if (s.textScale) S.textScale = s.textScale;
+      try { A.save(); } catch (e) {}   // نثبّت إعدادات السيرفر فى تخزين الجهاز
       if (typeof render === 'function') render();
+      window.__srvPulled = (s.savedAt || 'yes');
     } catch (e) {}
   }
   setTimeout(srvPull, 900);
