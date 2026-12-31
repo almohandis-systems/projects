@@ -9755,7 +9755,7 @@
     ] });
   }
   function App() {
-    useEffect(() => {
+    (0, import_react7.useEffect)(() => {
       startSyncLoop();
     }, []);
     return /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("div", { className: "md-page", dir: "rtl", children: /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)(StoreProvider, { children: [
