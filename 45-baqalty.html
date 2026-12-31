@@ -3171,7 +3171,7 @@ window.DATA.lights = [
     };
     if (!window.__ORD) { failed(); return; }
     toast('بنبعت الطلب للمحل…');
-    window.__ORD.send(order).then(function (r) { if (r && r.ok) commit(); else failed(); }).catch(failed);
+    window.__ORD.send(order).then(function (r) { if (r && r.ok) { try { if (window.__APPLYSTOCK) window.__APPLYSTOCK(r.json && r.json.stock); } catch (e) {} commit(); } else failed(); }).catch(failed);
   }
   function advanceOrder(id) {
     const o = state.orders.find((x) => x.id === id); if (!o) return;
@@ -4459,7 +4459,7 @@ window.DATA.lights = [
     for (let i = 0; i < list.length; i++) {
       const o = list[i];
       const r = await srvOrderSend(o);
-      if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); if (S.lastOrderId === o.id) { S.cart = []; S.coupon = null; } any = true; }
+      if (r && r.ok) { o.stage = 0; o.syncedAt = new Date().toISOString(); if (S.lastOrderId === o.id) { S.cart = []; S.coupon = null; } try { if (window.__APPLYSTOCK) window.__APPLYSTOCK(r.json && r.json.stock); } catch (e) {} any = true; }
     }
     if (any) {
       try { await srvPull(); } catch (e) {}   // الطلبات المعلقة خصمت المخزون على السيرفر — نقراه
@@ -4512,6 +4512,17 @@ window.DATA.lights = [
     } catch (e) { return { ok: false, code: -1 }; }
   }
   window.__ORD = { send: srvOrderSend, list: srvOrdersGet, stage: srvOrderStage };
+  // السيرفر بيرجّع المخزون بعد الخصم — بنطبقه فورًا على الجهاز
+  window.__APPLYSTOCK = function (list) {
+    try {
+      (list || []).forEach(function (x) {
+        if (!x) return;
+        const p = D.products.find(function (q) { return q.id === x.id; });
+        if (p && typeof x.stock === 'number') p.stock = x.stock;
+      });
+      try { A.save(); } catch (e2) {}
+    } catch (e) {}
+  };
   window.__PUSH = function () { try { return srvPush(); } catch (e) {} };
   function lockView() {
     return '<div class="wrap"><div class="ctl"><div class="ctl-card" style="max-width:460px;margin:30px auto">' +
