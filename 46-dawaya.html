@@ -4746,6 +4746,15 @@ window.DATA.lights = [
   }
 
 
+  window.__RXQ = function (id) {
+    const el = document.getElementById('rxq-' + id);
+    const price = Number((el || {}).value);
+    if (!price) { A.toast('اكتب السعر الأول'); return; }
+    window.__RX.status(id, 'quoted', price).then(function (r) {
+      A.toast(r && r.ok ? 'التسعيرة اتبعتت للعميل ✓' : 'مش قادر أبعت التسعيرة');
+      if (r && r.ok) setTimeout(loadServerRxs, 300);
+    });
+  };
   async function loadServerRxs() {
     const box = document.getElementById('srvRxList'), hint = document.getElementById('srvRxHint');
     if (hint) hint.textContent = 'بيجيب…';
@@ -4765,7 +4774,7 @@ window.DATA.lights = [
         '<div style="flex:1"><div class="small">ملاحظة العميل: ' + esc(x.note || '—') + '</div>' +
         (x.price ? '<div class="notice" style="margin-top:8px">التسعيرة: <b>' + A.money(x.price) + '</b></div>' : '') +
         '<div class="row" style="gap:8px;margin-top:10px"><input class="field" id="rxq-' + esc(x.id) + '" type="number" placeholder="الإجمالى ج.م" style="max-width:140px" value="' + (x.price || '') + '">' +
-        '<button class="btn lime sm" data-rxq2="' + esc(x.id) + '">ابعت التسعيرة</button></div></div></div></div>';
+        '<button class="btn lime sm" onclick="window.__RXQ(\'' + esc(x.id) + '\')">ابعت التسعيرة</button></div></div></div></div>';
     }).join('');
   }
 
