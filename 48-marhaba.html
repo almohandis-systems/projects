@@ -2726,7 +2726,7 @@ window.SIM_AUDIO = {
       '<div class="card"><table class="tbl"><thead><tr><th>الحجز</th><th>العميل</th><th>الميعاد</th><th>أفراد</th><th>المكان</th><th>المصدر</th><th></th></tr></thead><tbody>' +
       state.reservations.map((r) => '<tr><td><b>' + esc(r.id) + '</b></td><td>' + esc(r.name) + '<div class="note">' + esc(r.phone) + '</div></td>' +
         '<td>' + esc(r.date) + '<div class="note">' + esc(r.time) + '</div></td><td>' + num(r.guests) + '</td><td>' + esc(r.area) + '</td>' +
-        '<td class="note">' + esc(r.src) + '</td><td><button class="btn ghost sm" data-confirm="' + r.id + '">تأكيد</button></td></tr>').join('') +
+        '<td class="note">' + esc(r.src) + '</td><td><button class="btn ghost sm" data-confirm="' + r.id + '">تأكيد</button> <button class="btn ghost sm" data-delres="' + esc(r.id) + '">حذف</button></td></tr>').join('') +
       '</tbody></table></div>' +
       '<div class="card" style="margin-top:14px"><h3>إضافة حجز يدوى</h3><div class="hint">للحجوزات اللى بتجيلك على التليفون الثابت أو من غير مرحبا</div>' +
         '<div class="grid g3"><div><label class="lbl">الاسم</label><input class="field" id="rName" placeholder="اسم العميل"></div>' +
@@ -2768,7 +2768,7 @@ window.SIM_AUDIO = {
     return shell(top('معرفة المطعم', 'كل اللى مرحبا بتعرفه عن المطعم — عدّل هنا وسمع الفرق فوراً') +
       '<div class="grid g2"><div class="card"><h3>الأسئلة والأجوبة</h3><div class="hint">' + num(state.faqs.length) + ' إجابة محفوظة</div>' +
         '<div class="list">' + state.faqs.map((f, i) => '<div class="call" style="cursor:default"><span class="av">💡</span><span style="min-width:0"><span class="n">' + esc(f.q) + '</span><span class="m" style="white-space:normal">' + esc(f.a) + '</span></span>' +
-          '<span class="side-meta"><button class="btn ghost sm" data-delfaq="' + i + '">حذف</button></span></div>').join('') + '</div></div>' +
+          '<span class="side-meta"><button class="btn ghost sm" data-editfaq="' + i + '">عدّل</button> <button class="btn ghost sm" data-delfaq="' + i + '">حذف</button></span></div>').join('') + '</div></div>' +
         '<div><div class="card"><h3>أضف إجابة</h3><div class="hint">أى سؤال بيتكرر، حوّله لإجابة ومرحبا هترد بيه</div>' +
           '<label class="lbl">السؤال</label><input class="field" id="faqQ" placeholder="مثال: عندكم مكان للعربيات؟">' +
           '<label class="lbl">الإجابة</label><textarea class="field" id="faqA" rows="3" placeholder="اكتب الرد بنفس أسلوب المطعم"></textarea>' +
@@ -3287,7 +3287,7 @@ window.SIM_AUDIO = {
 
   /* ── events ── */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-answer],[data-addres],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
+    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-editfaq],[data-answer],[data-addres],[data-delres],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
     if (!t) return;
     const d = t.dataset;
     if (d.nav) { location.hash = '#/' + d.nav; return; }
@@ -3302,25 +3302,54 @@ window.SIM_AUDIO = {
       if (c) speak(c.turns.filter((x) => x[0] === 'bot').map((x) => x[1]).join(' '));
       return;
     }
-    if (d.addfaq) {
+    if ('addfaq' in d) {
       const q = $('#faqQ'), a = $('#faqA');
       if (!q.value.trim() || !a.value.trim()) { toast('اكتب السؤال والإجابة'); return; }
-      state.faqs.push({ q: q.value.trim(), a: a.value.trim() }); save(); toast('الإجابة اتضافت لمعرفة مرحبا'); render(); return;
+      if (window.__FAQIDX != null && state.faqs[window.__FAQIDX]) {
+        state.faqs[window.__FAQIDX] = { q: q.value.trim(), a: a.value.trim() };
+        toast('الإجابة اتعدلت');
+        window.__FAQIDX = null;
+      } else {
+        state.faqs.push({ q: q.value.trim(), a: a.value.trim() });
+        toast('الإجابة اتضافت لمعرفة مرحبا');
+      }
+      // لو الإجابة جاية من سؤال محتاج إجابة، السؤال يتشال من القائمة
+      if (window.__QIDX != null) {
+        const qi = Number(window.__QIDX);
+        if (state.questions[qi]) state.questions.splice(qi, 1);
+        window.__QIDX = null;
+      }
+      save(); render(); return;
+    }
+    if (d.editfaq != null) {
+      const fq = state.faqs[Number(d.editfaq)];
+      if (!fq) return;
+      window.__FAQIDX = Number(d.editfaq);
+      location.hash = '#/knowledge';
+      setTimeout(function () { const q = $('#faqQ'), a = $('#faqA'); if (q) q.value = fq.q; if (a) { a.value = fq.a; a.focus(); } }, 80);
+      return;
+    }
+    if (d.delres != null) {
+      const ix = state.reservations.findIndex(function (x) { return String(x.id) === String(d.delres); });
+      if (ix >= 0) { state.reservations.splice(ix, 1); save(); toast('الحجز اتحذف'); render(); }
+      return;
     }
     if (d.delfaq != null) { state.faqs.splice(Number(d.delfaq), 1); save(); render(); return; }
     if (d.answer != null) {
+      window.__QIDX = Number(d.answer);
+      window.__FAQIDX = null;
       const item = state.questions[Number(d.answer)];
       if (item) { location.hash = '#/knowledge'; setTimeout(() => { const q = $('#faqQ'); if (q) { q.value = item.q; const a = $('#faqA'); if (a) a.focus(); } }, 60); }
       return;
     }
-    if (d.addres) {
+    if ('addres' in d) {
       const name = $('#rName').value.trim(), phone = $('#rPhone').value.trim();
       if (!name || !phone) { toast('الاسم والموبايل مطلوبين'); return; }
       const id = 'RSV-' + (484 + state.reservations.length);
       state.reservations.unshift({ id: id, name: name, phone: phone, date: $('#rDate').value || '—', time: $('#rTime').value || '—', guests: Number($('#rGuests').value) || 2, area: $('#rArea').value, note: '—', src: 'يدوى' });
       save(); toast('الحجز اتضاف'); location.hash = '#/confirm/' + id; return;
     }
-    if (d.save) {
+    if ('save' in d) {
       state.settings.client = $('#setClient').value.trim() || state.settings.client;
       state.settings.branch = $('#setBranch').value.trim() || state.settings.branch;
       state.settings.hours = $('#setHours').value.trim() || state.settings.hours;
@@ -3328,10 +3357,10 @@ window.SIM_AUDIO = {
       state.settings.handoff = Number($('#setHandoff').value) || 15;
       save(); toast('اتحفظ واتطبق'); render(); return;
     }
-    if (d.reset) { LSX.del(KEY); location.hash = '#/home'; location.reload(); return; }
+    if ('reset' in d) { LSX.del(KEY); location.hash = '#/home'; location.reload(); return; }
     if (d.theme) { state.settings.theme = d.theme; save(); render(); return; }
     if (d.toggle) { state.settings[d.toggle] = !state.settings[d.toggle]; save(); render(); return; }
-    if (d.copyjson) {
+    if ('copyjson' in d) {
       const box = $('#jsonBox');
       const v = box ? box.textContent : '';
       try { navigator.clipboard.writeText(v); } catch (err) { const ta = document.createElement('textarea'); ta.value = v; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) {} ta.remove(); }
