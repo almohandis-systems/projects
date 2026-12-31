@@ -2660,7 +2660,7 @@ window.SIM_AUDIO = {
     const items = NAV.concat([['owner', 'لوحة المالك', '⚙️'], ['dev', 'لوحة المطور', '🛠️']]);
     const strip = '<div class="topnav inline">' + items.map(([id, label, ic]) =>
       '<button data-nav="' + id + '" class="' + (page === id ? 'on' : '') + '">' + ic + ' ' + label + '</button>').join('') + '</div>';
-    return '<div class="top"><div><h1>' + title + '</h1><div class="sub">' + sub + '</div></div>' + (right || '<span class="pill"><span class="dot"></span>مرحبا متصلة</span>') + '</div>' + strip;
+    return '<div class="top"><div><h1>' + title + '</h1><div class="sub">' + sub + '</div></div><div class="row" style="gap:6px;align-items:center">' + (right || '<span class="pill"><span class="dot"></span>مرحبا متصلة</span>') + '<button class="btn ghost sm" data-share="1">شارك</button></div></div>' + strip;
   }
 
   /* ── dashboard ── */
@@ -3287,7 +3287,7 @@ window.SIM_AUDIO = {
 
   /* ── events ── */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-editfaq],[data-answer],[data-addres],[data-delres],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
+    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-editfaq],[data-answer],[data-addres],[data-delres],[data-share],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
     if (!t) return;
     const d = t.dataset;
     if (d.nav) { location.hash = '#/' + d.nav; return; }
@@ -3360,6 +3360,12 @@ window.SIM_AUDIO = {
     if ('reset' in d) { LSX.del(KEY); location.hash = '#/home'; location.reload(); return; }
     if (d.theme) { state.settings.theme = d.theme; save(); render(); return; }
     if (d.toggle) { state.settings[d.toggle] = !state.settings[d.toggle]; save(); render(); return; }
+    if ('share' in d) {
+      const url = location.origin + location.pathname;
+      if (navigator.share) { navigator.share({ title: document.title, text: 'مرحبا — موظفة استقبال صوتية للمطاعم', url: url }).catch(function () {}); return; }
+      try { navigator.clipboard.writeText(url).then(function () { toast('اللينك اتنسخ'); }, function () { toast(url); }); } catch (e) { toast(url); }
+      return;
+    }
     if ('copyjson' in d) {
       const box = $('#jsonBox');
       const v = box ? box.textContent : '';

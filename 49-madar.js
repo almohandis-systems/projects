@@ -9207,6 +9207,17 @@
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("hr", { className: "md-hr" }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\xAB\u0627\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631\xBB \u0628\u064A\u0645\u0633\u062D \u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0631\u0636 (\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631\u060C \u0627\u0644\u0639\u0645\u0644\u0627\u0621\u060C \u0627\u0644\u0645\u0648\u0631\u062F\u064A\u0646\u060C \u0627\u0644\u0622\u062C\u0644\u060C \u0627\u0644\u0648\u0631\u062F\u064A\u0627\u062A\u060C \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A) \u0648\u0628\u064A\u0633\u064A\u0628 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u062A\u0639\u062F\u0651\u0644\u0647\u0645." }),
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { onClick: () => {
+            const url = location.origin + location.pathname;
+            if (navigator.share) {
+              navigator.share({ title: document.title, text: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637", url }).catch(() => void 0);
+              return;
+            }
+            try {
+              navigator.clipboard.writeText(url);
+            } catch (e) {
+            }
+          }, children: "\u0634\u0627\u0631\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: () => {
             if (window.confirm("\u0645\u062A\u0623\u0643\u062F\u061F \u0643\u0644 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0647\u062A\u062A\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.")) startFresh();
           }, children: "\u0627\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631" }),
