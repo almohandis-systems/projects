@@ -5294,10 +5294,26 @@ window.SALMA_CFG = { app: 'baqalty', name: 'بقالتي' };
     var j = await r.json();
     return (j && j.reply) || '';
   }
+  function regexLead(convo) {
+    var out = {};
+    var ph = convo.match(/(\+?\d[\d\s-]{7,16})/);
+    if (ph) {
+      var digits = ph[1].replace(/[^0-9]/g, '');
+      if (digits.length >= 8 && digits.length <= 15) out.phone = digits;
+    }
+    var nm = convo.match(/(?:اسمى|اسمي|انا|أنا|my name is|i am|i'm)\s+([\u0600-\u06FFA-Za-z]{2,20})/i);
+    if (nm) out.name = nm[1].trim();
+    return out;
+  }
   async function extractLead() {
     try {
       var convo = log.slice(-10).map(function (m) { return (m.role === 'user' ? 'عميل: ' : 'سلمى: ') + m.content; }).join('\n');
       if (convo.length < 12) return;
+      var quick = regexLead(convo);
+      if (quick.phone || quick.name) {
+        var lastQ = (log.filter(function (m) { return m.role === 'user'; }).pop() || {}).content || '';
+        await fetch(SRV + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: APP, lead: { name: quick.name || '', phone: quick.phone || '', need: String(lastQ).slice(0, 200), summary: convo.slice(-300) } }) });
+      }
       var r = await fetch(SRV + '/chat', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
