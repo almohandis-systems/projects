@@ -1,7 +1,7 @@
-const CACHE='47-halaly-v27';
+const CACHE='47-halaly-v29';
 const OWN='47-halaly-';
 const PAGE='./47-halaly.html';
-const PRECACHE=['./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];
+const PRECACHE=['./salma-voice.js','./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{ try{const c=await caches.open(CACHE);await c.addAll(PRECACHE);}catch(err){} await self.skipWaiting(); })());
 });

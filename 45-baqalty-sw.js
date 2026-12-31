@@ -1,7 +1,7 @@
-const CACHE='45-baqalty-v27';
+const CACHE='45-baqalty-v29';
 const OWN='45-baqalty-';
 const PAGE='./45-baqalty.html';
-const PRECACHE=['./45-baqalty.html','./45-baqalty-manifest.json','./45-baqalty-icon-192.png','./45-baqalty-icon-512.png'];
+const PRECACHE=['./salma-voice.js','./45-baqalty.html','./45-baqalty-manifest.json','./45-baqalty-icon-192.png','./45-baqalty-icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{ try{const c=await caches.open(CACHE);await c.addAll(PRECACHE);}catch(err){} await self.skipWaiting(); })());
 });

@@ -149,6 +149,7 @@
 .slm-contact-call{display:inline-flex;align-items:center;justify-content:center;gap:6px}
 
 </style>
+<script src="salma-voice.js"></script>
 <script>
 window.SALMA_CFG = { app: 'madar', name: 'مدار' };
 /* ===== سلمى — مساعدة شركة المهندس سيستمز (واجهة مشتركة) ===== */
@@ -205,6 +206,18 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
     ragel:  { label: 'راجل',        rate: 0.92, pitch: 0.85 },
     ragel2: { label: 'راجل أعمق',   rate: 0.82, pitch: 0.7 }
   };
+
+  // نص التحية لكل تطبيق — نفس نصوص حزمة الصوت (Sulafat) بالحرف
+  var GREET = {
+    baqalty: 'أهلاً بيك فى بقالتى، أنا سلمى. اسألنى عن أى صنف أو سعر أو التوصيل.',
+    dawaya:  'أهلاً بيك فى دوايا، أنا سلمى. اسألنى عن أى دوايا أو روتين أو بديل.',
+    halaly:  'أهلاً بيك فى حلالى، أنا سلمى. اسألنى عن أى مكان أو منتج حلال.',
+    marhaba: 'أهلاً بيك فى مرحبا، أنا سلمى. تحب تحجز ترابيزة ولا تسأل عن حاجة؟',
+    madar:   'أهلاً بيك فى مدار، أنا سلمى. اسألنى عن أى حاجة فى الكاشير أو الأوردرات.'
+  };
+  function greetText() { return GREET[APP] || GREET.baqalty; }
+  function isThanks(t) { return /(شكرا|شكراً|تسلم|متشكر|thanks)/i.test(String(t || '')); }
+  function isNotFound(t) { return /(مفيش|مش موجود|مش متوفر|مش لاقي|مالقيت|غير متوفر)/.test(String(t || '')); }
   var audioQueue = [];
   var preset = 'salma';
   try { preset = localStorage.getItem('salma.preset') || 'salma'; } catch (e) {}
@@ -218,6 +231,53 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
     if (!vs.length) return null;
     return vs.filter(function (v) { return /ar[-_]EG/i.test(v.lang); })[0] ||
            vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
+  }
+  var PACK = (typeof window !== 'undefined' && window.SALMA_VOICE) || {};
+  var audioEl = null, unlocked = false;
+  function norm(t) {
+    return String(t || '').replace(/[\u064B-\u0652\u0670]/g, '').replace(/[إأآا]/g, 'ا').replace(/ى/g, 'ي')
+      .replace(/[ةه]/g, 'ه').replace(/[^\u0621-\u064AA-Za-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  var PACK_INDEX = null;
+  function packIndex() {
+    if (PACK_INDEX) return PACK_INDEX;
+    PACK_INDEX = {};
+    Object.keys(PACK).forEach(function (k) { PACK_INDEX[norm(PACK[k].t)] = k; });
+    return PACK_INDEX;
+  }
+  function packKeyFor(text) {
+    var n = norm(text);
+    if (!n) return null;
+    var idx = packIndex();
+    if (idx[n]) return idx[n];
+    // أقرب مقطع لو النص قريب من جملة جاهزة
+    var best = null, bestScore = 0;
+    Object.keys(idx).forEach(function (k) {
+      var a = k.split(' '), b = n.split(' ');
+      var common = a.filter(function (w) { return b.indexOf(w) > -1; }).length;
+      var score = common / Math.max(a.length, b.length);
+      if (score > bestScore) { bestScore = score; best = idx[k]; }
+    });
+    return bestScore >= 0.6 ? best : null;
+  }
+  function playB64(b64) {
+    try {
+      if (!audioEl) { audioEl = new Audio(); audioEl.setAttribute('playsinline', ''); }
+      var bin = atob(b64);
+      var arr = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      var url = URL.createObjectURL(new Blob([arr], { type: 'audio/mpeg' }));
+      audioEl.src = url;
+      var pr = audioEl.play();
+      if (pr && pr.catch) pr.catch(function () {});
+      unlocked = true;
+      return true;
+    } catch (e) { return false; }
+  }
+  function speakPhrase(key) {
+    var p = PACK[key];
+    if (!p) return false;
+    return playB64(p.a);
   }
   function speak(text, which) {
     // نفس محرك مرحبا بالحرف: أصوات الجهاز، ar-EG الأول ثم أى عربى، rate 1 / pitch 1.05
@@ -312,10 +372,10 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
 
     btn.addEventListener('click', function () {
       sheetEl.classList.add('is-on');
-      if (!msgsEl.childNodes.length) bubble('bot', 'أهلاً بيك 👋 أنا سلمى من شركة المهندس سيستمز. أسألنى عن أى صنف أو سعر، أو أى حاجة عن الشركة.');
+      if (!msgsEl.childNodes.length) { bubble('bot', greetText()); if (!speakPhrase('greet-' + APP)) speak(greetText()); }
       setTimeout(function () { inputEl.focus(); }, 200);
     });
-    sheetEl.querySelector('.slm-x').addEventListener('click', function () { sheetEl.classList.remove('is-on'); });
+    sheetEl.querySelector('.slm-x').addEventListener('click', function () { sheetEl.classList.remove('is-on'); if (msgsEl.childNodes.length) speakPhrase('bye'); });
 
     // اختيار الصوت: كل الأصوات العربية المتاحة على الجهاز + عينة لكل صوت
     function paintVoices() {
@@ -356,11 +416,14 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
       inputEl.value = '';
       bubble('me', t);
       var wait = bubble('bot', 'بفكر…');
+      speakPhrase('thinking');
       try {
         var reply = await ask(t);
         wait.textContent = reply || 'مش قادرة أرد دلوقتى — جرّب تانى.';
         log[log.length - 1].content = wait.textContent;
-        if (reply && !speak(reply)) {
+        if (isThanks(t)) { speakPhrase('thanks'); }
+        else if (isNotFound(reply)) { speakPhrase('not-found'); }
+        else if (reply && !speak(reply)) {
           if (!window.__slmNoVoice) {
             window.__slmNoVoice = true;
             bubble('bot', 'ملاحظة: مفيش صوت عربى متاح على الجهاز ده، فهرد عليك كتابة.');
@@ -369,6 +432,7 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
         extractLead();
       } catch (e) {
         wait.textContent = 'مفيش نت — جرّب لما يرجع.';
+        speakPhrase('no-internet');
       }
     }
     sheetEl.querySelector('.slm-send').addEventListener('click', send);
@@ -414,19 +478,21 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
     async function callLoop() {
       while (inCall) {
         setCallUI(true, 'بسمعك… اتكلم');
+        if (inCall) speakPhrase('listening');
         var text = await listenOnce();
         if (!inCall) break;
-        if (text === '__nomic') { bubble('bot', 'الميكروفون مش مسموح بيه — اكتب سؤالك.'); setCallUI(false); return; }
+        if (text === '__nomic') { bubble('bot', 'الميكروفون مش مسموح بيه — اكتب سؤالك.'); speakPhrase('mic-denied'); setCallUI(false); return; }
         if (!text) { setCallUI(true, 'مش سامعك — قول تانى'); continue; }
         bubble('me', text);
         setCallUI(true, 'بفكر…');
+        speakPhrase('thinking');
         var wait = bubble('bot', '…');
         try {
           var reply = await ask(text);
           wait.textContent = reply || 'مش قادرة أرد دلوقتى.';
           log[log.length - 1].content = wait.textContent;
           setCallUI(true, 'برد عليك…');
-          speak(reply);
+          if (isNotFound(reply)) speakPhrase('not-found'); else speak(reply);
           extractLead();
           // نستنى الرد يخلص تقريبًا قبل ما نسمع تانى
           await new Promise(function (r) { setTimeout(r, Math.min(12000, 1200 + String(reply || '').length * 70)); });
@@ -436,11 +502,12 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
 
     sheetEl.querySelector('.slm-call').addEventListener('click', function () {
       sheetEl.classList.add('is-on');
-      if (!msgsEl.childNodes.length) bubble('bot', 'أهلاً بيك 👋 أنا سلمى من شركة المهندس سيستمز. اتكلم عادى وأنا سامعاك.');
+      if (!msgsEl.childNodes.length) { bubble('bot', greetText()); speakPhrase('greet-' + APP); }
       if (!inCall) { setCallUI(true); callLoop(); }
     });
     sheetEl.querySelector('.slm-hang').addEventListener('click', function () {
       setCallUI(false);
+      speakPhrase('bye');
       try { if (rec && rec.state === 'recording') rec.stop(); } catch (e) {}
       try { speechSynthesis.cancel(); } catch (e) {}
     });
@@ -451,7 +518,7 @@ window.SALMA_CFG = { app: 'madar', name: 'مدار' };
       mic.classList.add('is-rec');
       var text = await listenOnce();
       mic.classList.remove('is-rec');
-      if (text === '__nomic') { bubble('bot', 'الميكروفون مش مسموح بيه فى المتصفح ده.'); return; }
+      if (text === '__nomic') { bubble('bot', 'الميكروفون مش مسموح بيه فى المتصفح ده.'); speakPhrase('mic-denied'); return; }
       if (text) { inputEl.value = text; send(); }
       else bubble('bot', 'مش سمعتك كويس — اكتب سؤالك.');
     });

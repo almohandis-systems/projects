@@ -1,7 +1,7 @@
-const CACHE='48-marhaba-v27';
+const CACHE='48-marhaba-v29';
 const OWN='48-marhaba-';
 const PAGE='./48-marhaba.html';
-const PRECACHE=['./48-marhaba.html','./48-marhaba-manifest.json','./48-marhaba-icon-192.png','./48-marhaba-icon-512.png'];
+const PRECACHE=['./salma-voice.js','./48-marhaba.html','./48-marhaba-manifest.json','./48-marhaba-icon-192.png','./48-marhaba-icon-512.png'];
 self.addEventListener('install',e=>{
   e.waitUntil((async()=>{ try{const c=await caches.open(CACHE);await c.addAll(PRECACHE);}catch(err){} await self.skipWaiting(); })());
 });

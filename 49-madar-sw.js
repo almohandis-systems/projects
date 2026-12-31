@@ -1,4 +1,4 @@
-const CACHE='49-madar-v27';
+const CACHE='49-madar-v29';
 let MANIFEST=null;
 self.addEventListener('message',e=>{
   const d=e.data||{};
@@ -6,7 +6,7 @@ self.addEventListener('message',e=>{
     caches.open(CACHE).then(c=>c.put(new Request('__dyn-manifest'),new Response(JSON.stringify(d.json),{headers:{'content-type':'application/manifest+json'}}))).catch(()=>{});
   }
 });
-self.addEventListener('install',e=>{e.waitUntil((async()=>{try{const c=await caches.open(CACHE);const list=['./49-madar.html','./49-madar.js','./49-madar.css','./49-madar.woff2','./49-madar-manifest.json'];for(const u of list){try{const r=await fetch(new Request(u,{cache:'reload'}));if(r&&r.ok)await c.put(u,r);}catch(err){}}}catch(err){}await self.skipWaiting();})())});
+self.addEventListener('install',e=>{e.waitUntil((async()=>{try{const c=await caches.open(CACHE);const list=['./salma-voice.js','./49-madar.html','./49-madar.js','./49-madar.css','./49-madar.woff2','./49-madar-manifest.json'];for(const u of list){try{const r=await fetch(new Request(u,{cache:'reload'}));if(r&&r.ok)await c.put(u,r);}catch(err){}}}catch(err){}await self.skipWaiting();})())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{await self.clients.claim(); try { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(function (c) { try { c.postMessage({ type: 'updated', cache: CACHE }); } catch (err) {} }); } catch (err) {}})())});
 self.addEventListener('fetch',e=>{
   const req=e.request;
