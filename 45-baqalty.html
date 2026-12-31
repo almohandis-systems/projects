@@ -2930,6 +2930,13 @@ window.DATA.lights = [
 /* بقالتي — منطق التطبيق (نسخة عرض تعمل من غير سيرفر) */
 (function () {
   const D = window.DATA;
+  // رقم المتجر: لو محفوظ الرقم الوهمى القديم، نستبدله برقم الشركة قبل أى رسم للشاشة
+  try {
+    if (D && D.brand) {
+      const __p = String(D.brand.phone || '').replace(/[^0-9]/g, '');
+      if (!__p || __p === '201000000000') D.brand.phone = '96565704145';
+    }
+  } catch (e) {}
   const DEF_ADDRS = JSON.parse(JSON.stringify(D.addresses || []));
   const DEF_MODES = JSON.parse(JSON.stringify(D.modes || []));
   const DEF_PRODUCTS = JSON.parse(JSON.stringify(D.products || []));
