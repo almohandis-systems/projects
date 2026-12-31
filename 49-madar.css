@@ -1829,3 +1829,32 @@ body,
     height: 66px;
   }
 }
+.md-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--md-line);
+  border-radius: 16px;
+  padding: 5px;
+}
+.md-seg-btn {
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  padding: 10px 6px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--md-muted);
+  min-height: 42px;
+}
+.md-seg-btn.is-on {
+  background:
+    linear-gradient(
+      135deg,
+      #0F5C46,
+      #12795B);
+  color: #fff;
+  box-shadow: 0 8px 18px -12px rgb(15 92 70 / .9);
+}

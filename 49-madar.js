@@ -7660,7 +7660,7 @@
     const setDiscount = (0, import_react.useCallback)((n) => set((st) => ({ ...st, discount: Math.max(0, n) })), []);
     const setCartClient = (0, import_react.useCallback)((id) => set((st) => ({ ...st, clientId: id })), []);
     const setCartTable = (0, import_react.useCallback)((id) => set((st) => ({ ...st, tableId: id })), []);
-    const pay = (0, import_react.useCallback)((method, tendered) => {
+    const pay = (0, import_react.useCallback)((method, tendered, orderType) => {
       let made = null;
       set((st) => {
         if (!st.cart.length) return st;
@@ -7689,7 +7689,8 @@
           clientId: st.clientId,
           tableId: st.tableId,
           status: method === "credit" ? "credit" : "paid",
-          shiftId: open.id
+          shiftId: open.id,
+          orderType: orderType || (st.tableId ? "table" : "takeaway")
         };
         made = inv;
         const products = st.products.map((p) => {
@@ -7892,7 +7893,8 @@
           method: "cash",
           tableId,
           status: "paid",
-          shiftId: open.id
+          shiftId: open.id,
+          orderType: "table"
         };
         made = inv;
         return {
@@ -8134,6 +8136,10 @@
             /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u0627\u0644\u062F\u0641\u0639" }),
               /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: inv.method === "cash" ? "\u0646\u0642\u062F\u064A" : inv.method === "card" ? "\u0628\u0637\u0627\u0642\u0629" : "\u0622\u062C\u0644" })
+            ] }),
+            /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { children: [
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("span", { children: "\u0646\u0648\u0639 \u0627\u0644\u0637\u0644\u0628" }),
+              /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("b", { children: inv.orderType === "delivery" ? "\u062A\u0648\u0635\u064A\u0644" : inv.orderType === "table" ? "\u0637\u0627\u0648\u0644\u0629" : "\u062A\u064A\u0643 \u0623\u0648\u0627\u064A" })
             ] })
           ] }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("p", { className: "md-receipt-foot", children: "\u0634\u0643\u0631\u064B\u0627 \u2014 \u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u0627\u062A\u0633\u062C\u0644\u062A \u0641\u064A \u0627\u0644\u0648\u0631\u062F\u064A\u0629 \u0648\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0627\u062A\u062E\u0635\u0645." })
@@ -8153,7 +8159,9 @@
   }
   function RegisterScreen() {
     const { s, add, inc, dec, drop, clearCart, setDiscount, setCartClient, pay, hold, resume } = useApp();
+    const { go } = useView();
     const cur = s.settings.currency;
+    const [orderType, setOrderType] = (0, import_react3.useState)("takeaway");
     const [q, setQ] = (0, import_react3.useState)("");
     const [cat, setCat] = (0, import_react3.useState)("\u0627\u0644\u0643\u0644");
     const [payOpen, setPayOpen] = (0, import_react3.useState)(false);
@@ -8169,7 +8177,7 @@
     const change = Math.max(0, (Number(tendered) || 0) - total);
     const shift = s.shifts.find((sh) => !sh.closedAt);
     const doPay = () => {
-      const inv = pay(method, method === "cash" ? Number(tendered) || total : void 0);
+      const inv = pay(method, method === "cash" ? Number(tendered) || total : void 0, orderType);
       if (inv) {
         setDone(inv);
         setPayOpen(false);
@@ -8179,8 +8187,23 @@
     };
     return /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-register", children: [
       /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("section", { className: "md-reg-left", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime3.jsx)("div", { className: "md-seg", role: "tablist", "aria-label": "\u0646\u0648\u0639 \u0627\u0644\u0637\u0644\u0628", children: [["takeaway", "\u062A\u064A\u0643 \u0623\u0648\u0627\u064A"], ["table", "\u0637\u0627\u0648\u0644\u0629"], ["delivery", "\u062A\u0648\u0635\u064A\u0644"]].map(([id, label]) => /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(
+          "button",
+          {
+            type: "button",
+            role: "tab",
+            "aria-selected": orderType === id,
+            className: "md-seg-btn" + (orderType === id ? " is-on" : ""),
+            onClick: () => {
+              setOrderType(id);
+              if (id === "table") go("dining");
+            },
+            children: label
+          },
+          id
+        )) }),
         /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("div", { className: "md-reg-tools", children: [
-          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Input, { placeholder: "\u0627\u0628\u062D\u062B \u0628\u0627\u0644\u0627\u0633\u0645 \u0623\u0648 \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062F", value: q, onChange: (e) => setQ(e.target.value) }),
+          /* @__PURE__ */ (0, import_jsx_runtime3.jsx)(Input, { placeholder: "\u0627\u0628\u062D\u062B \u0639\u0646 \u0635\u0646\u0641 \u0623\u0648 \u0627\u0645\u0633\u062D \u0627\u0644\u0628\u0627\u0631\u0643\u0648\u062F", value: q, onChange: (e) => setQ(e.target.value) }),
           /* @__PURE__ */ (0, import_jsx_runtime3.jsxs)("span", { className: "md-muted", children: [
             shown.length,
             " \u0635\u0646\u0641"
