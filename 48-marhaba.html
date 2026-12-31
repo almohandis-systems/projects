@@ -2807,6 +2807,7 @@ window.SIM_AUDIO = {
         '<div class="who2"><div class="ring">س</div><div><b style="font-size:16px">مرحبا</b><div class="note" style="color:#93A6AE">مطعم الشرق — مكالمة تجريبية</div></div>' +
         '<div class="waves" id="waves" style="margin-inline-start:auto;opacity:.25">' + Array.from({ length: 7 }).map((_, i) => '<i style="animation-delay:' + (i * 0.1) + 's"></i>').join('') + '</div></div>' +
         '<div id="simLog" style="display:flex;flex-direction:column;gap:8px;flex:1"></div>' +
+        '<div class="row" style="gap:8px;margin-top:6px"><input class="field" id="simInput" placeholder="مش عندك مايك؟ اكتب سؤالك هنا…" style="flex:1"><button class="btn teal sm" id="simSend">ابعت</button></div>' +
         '<div class="row" style="gap:8px"><button class="btn teal" id="simPlay">▶ ابدأ المكالمة</button><button class="btn ghost" id="simStop" disabled>■ وقف</button>' +
         '<button class="btn ghost" id="simReset">إعادة</button></div></div>' +
         '<div><div class="card"><h3>إيه اللى بيحصل ورا الكواليس</h3><div class="hint">نفس المسار فى كل مكالمة حقيقية</div>' +
@@ -2922,6 +2923,7 @@ window.SIM_AUDIO = {
     applyTheme();
     if (page === 'sim') setTimeout(bindSim, 30);
     if (page === 'live') setTimeout(bindLive, 30);
+    if (page === 'sim') setTimeout(bindSimText, 30);
   }
 
   function applyTheme() {
@@ -3153,6 +3155,36 @@ window.SIM_AUDIO = {
     speakReply('معلش مش سمعتك كويس. تقدر تقولى تانى: عايز تحجز، ولا تسأل عن المنيو والمواعيد؟');
   }
 
+
+  /* خانة الكتابة فى شاشة «جرّب مرحبا» — اللى من غير مايك يجرّب بنفس العقل */
+  function bindSimText() {
+    const inp = document.getElementById('simInput'), btn = document.getElementById('simSend'), log = document.getElementById('simLog');
+    if (!inp || !btn || !log) return;
+    const push = function (who, text) {
+      const d = document.createElement('div');
+      d.className = 'turn';
+      d.innerHTML = '<span class="who">' + esc(who) + '</span><span class="txt">' + esc(text) + '</span>';
+      log.appendChild(d); log.scrollTop = log.scrollHeight;
+    };
+    const send = async function () {
+      const t = String(inp.value || '').trim();
+      if (!t) return;
+      inp.value = '';
+      push('إنت', t);
+      push('مرحبا', 'بسمعك…');
+      const box = log.lastChild;
+      let reply = null;
+      try { reply = await askLLM(t); } catch (e) { reply = null; }
+      const faq = (state.faqs || []).find((f) => f.q.split(' ').some((w) => w.length > 2 && t.indexOf(w) >= 0));
+      const text = reply || (faq ? faq.a : 'معلش مفهمتش — ممكن تعيد تانى؟');
+      if (box) box.querySelector('.txt').textContent = text;
+      const r = document.getElementById('simResult');
+      if (r) r.textContent = 'آخر رد: ' + text;
+      try { speakReply(text); } catch (e) {}
+    };
+    btn.addEventListener('click', send);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } });
+  }
   function bindLive() {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const startBtn = document.getElementById('liveStart'), endBtn = document.getElementById('liveEnd');
