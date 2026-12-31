@@ -7710,6 +7710,38 @@
       set((st) => seed(st.activity));
       toast("\u0631\u062C\u0639\u062A \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0644\u0628\u062F\u0627\u064A\u062A\u0647\u0627");
     }, [toast]);
+    const startFresh = (0, import_react.useCallback)(() => {
+      set((st) => ({
+        ...st,
+        invoices: [],
+        clients: [],
+        suppliers: [],
+        purchases: [],
+        shifts: [],
+        tables: st.tables.map((t) => ({ ...t, lines: [] })),
+        holds: [],
+        cart: [],
+        discount: 0,
+        clientId: void 0,
+        tableId: void 0,
+        seq: 1e3
+      }));
+      toast("\u0628\u062F\u0623\u062A \u0645\u0646 \u0627\u0644\u0635\u0641\u0631 \u2014 \u0645\u0641\u064A\u0634 \u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0644\u0627 \u0628\u064A\u0627\u0646\u0627\u062A \u0639\u0631\u0636");
+    }, [toast]);
+    const exportData = (0, import_react.useCallback)(() => JSON.stringify({ app: "madar", at: (/* @__PURE__ */ new Date()).toISOString(), state: s }, null, 2), [s]);
+    const importData = (0, import_react.useCallback)((json) => {
+      try {
+        const parsed = JSON.parse(json);
+        const st = parsed && parsed.state ? parsed.state : parsed;
+        if (!st || !Array.isArray(st.products) || !st.settings) return false;
+        set(() => st);
+        toast("\u0627\u0644\u0646\u0633\u062E\u0629 \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0627\u062A\u0631\u062C\u0639\u062A");
+        return true;
+      } catch (e) {
+        toast("\u0627\u0644\u0645\u0644\u0641 \u0645\u0634 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0635\u062D\u064A\u062D\u0629");
+        return false;
+      }
+    }, [toast]);
     const tableAdd = (0, import_react.useCallback)((tableId, pid) => {
       set((st) => {
         const p = st.products.find((x) => x.id === pid);
@@ -7803,6 +7835,9 @@
       setActivity,
       patchSettings,
       resetDemo,
+      startFresh,
+      exportData,
+      importData,
       tableAdd,
       tableDec,
       tableClose
@@ -7836,6 +7871,9 @@
       setActivity,
       patchSettings,
       resetDemo,
+      startFresh,
+      exportData,
+      importData,
       tableAdd,
       tableDec,
       tableClose
@@ -8804,7 +8842,10 @@
           title: open ? "\u0641\u0627\u062A\u0648\u0631\u0629 #" + open.no : "",
           sub: open ? dayLabel(open.at) + " \xB7 " + clock(open.at) : "",
           onClose: () => setOpen(null),
-          footer: open && open.status !== "returned" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", block: true, onClick: () => doReturn(open), children: "\u062A\u0633\u062C\u064A\u0644 \u0645\u0631\u062A\u062C\u0639 \u0643\u0627\u0645\u0644" }) : void 0,
+          footer: open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "primary", onClick: () => window.print(), children: "\u0637\u0628\u0627\u0639\u0629 \u0627\u0644\u0625\u064A\u0635\u0627\u0644" }),
+            open.status !== "returned" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: () => doReturn(open), children: "\u062A\u0633\u062C\u064A\u0644 \u0645\u0631\u062A\u062C\u0639 \u0643\u0627\u0645\u0644" }) : null
+          ] }) : void 0,
           children: open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
             /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "md-list", children: open.lines.map((l) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
               /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
@@ -9051,7 +9092,7 @@
     ] });
   }
   function SettingsScreen() {
-    const { s, patchSettings, setActivity, resetDemo } = useApp();
+    const { s, patchSettings, setActivity, resetDemo, startFresh, exportData, importData } = useApp();
     const cur = s.settings.currency;
     const [storeNm, setStoreNm] = (0, import_react5.useState)(s.settings.storeName || s.settings.receiptHeader || "\u0645\u062F\u0627\u0631");
     const [header, setHeader] = (0, import_react5.useState)(s.settings.receiptHeader);
@@ -9084,9 +9125,39 @@
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A" }) }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647 \u0641\u064A \u0627\u0644\u062A\u062C\u0631\u0628\u0629 \u062F\u064A \u0645\u062D\u0641\u0648\u0638 \u0641\u064A \u0627\u0644\u0635\u0641\u062D\u0629 \u0646\u0641\u0633\u0647\u0627. \u0644\u0648 \u062D\u062F\u0651\u062B\u062A \u0627\u0644\u0635\u0641\u062D\u0629\u060C \u0628\u062A\u0631\u062C\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0645\u0646 \u0627\u0644\u0623\u0648\u0644." }),
-        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: resetDemo, children: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629" })
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0648\u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\u0643\u0644 \u0627\u0644\u0644\u064A \u0628\u062A\u0639\u0645\u0644\u0647 \u0645\u062D\u0641\u0648\u0638 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647. \u062E\u062F \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629 \u0628\u0627\u0646\u062A\u0638\u0627\u0645\u060C \u0648\u062A\u0642\u062F\u0631 \u062A\u0631\u062C\u0639\u0647\u0627 \u0639\u0644\u0649 \u0623\u0649 \u062C\u0647\u0627\u0632 \u062A\u0627\u0646\u0649." }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "primary", onClick: () => {
+            const blob = new Blob([exportData()], { type: "application/json" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "madar-backup-" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) + ".json";
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+          }, children: "\u062A\u0635\u062F\u064A\u0631 \u0646\u0633\u062E\u0629 \u0627\u062D\u062A\u064A\u0627\u0637\u064A\u0629" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("label", { className: "md-btn", style: { cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6 }, children: [
+            "\u0627\u0633\u062A\u064A\u0631\u0627\u062F \u0646\u0633\u062E\u0629",
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("input", { type: "file", accept: "application/json,.json", style: { display: "none" }, onChange: (e) => {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              const r = new FileReader();
+              r.onload = () => importData(String(r.result || ""));
+              r.readAsText(f);
+              e.target.value = "";
+            } })
+          ] })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("hr", { className: "md-hr" }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\xAB\u0627\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631\xBB \u0628\u064A\u0645\u0633\u062D \u0643\u0644 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0631\u0636 (\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631\u060C \u0627\u0644\u0639\u0645\u0644\u0627\u0621\u060C \u0627\u0644\u0645\u0648\u0631\u062F\u064A\u0646\u060C \u0627\u0644\u0622\u062C\u0644\u060C \u0627\u0644\u0648\u0631\u062F\u064A\u0627\u062A\u060C \u0627\u0644\u0637\u0627\u0648\u0644\u0627\u062A) \u0648\u0628\u064A\u0633\u064A\u0628 \u0627\u0644\u0643\u062A\u0627\u0644\u0648\u062C \u0648\u0627\u0644\u0625\u0639\u062F\u0627\u062F\u0627\u062A \u062A\u0639\u062F\u0651\u0644\u0647\u0645." }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: () => {
+            if (window.confirm("\u0645\u062A\u0623\u0643\u062F\u061F \u0643\u0644 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0647\u062A\u062A\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.")) startFresh();
+          }, children: "\u0627\u0628\u062F\u0623 \u0645\u0646 \u0627\u0644\u0635\u0641\u0631" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { onClick: () => {
+            if (window.confirm("\u0647\u062A\u0631\u062C\u0639 \u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629 \u0645\u0646 \u0623\u0648\u0644 \u0648\u062C\u062F\u064A\u062F. \u0645\u062A\u0623\u0643\u062F\u061F")) resetDemo();
+          }, children: "\u0631\u062C\u0651\u0639 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629" })
+        ] })
       ] })
     ] });
   }
