@@ -2916,19 +2916,22 @@ window.SIM_AUDIO = {
   }, true);
 
   async function loadServerResvs() {
-    const box = document.getElementById('srvRsvList'), hint = document.getElementById('srvRsvHint');
-    if (hint) hint.textContent = 'بيجيب…';
+    // كل مرة بنجيب العناصر من جديد، لأن الـrender ممكن يستبدل الـDOM واحنا مستنيين
+    const H = function () { return document.getElementById('srvRsvHint'); };
+    const B = function () { return document.getElementById('srvRsvList'); };
+    if (H()) H().textContent = 'بيجيب…';
     let r = await rsvList();
-    if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (!r.ok) { if (H()) H().textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
     if (!r.resvs.length) {
-      if (hint) hint.textContent = 'بستنى الحجوزات تظهر…';
+      if (H()) H().textContent = 'بستنى الحجوزات تظهر…';
       for (let t = 0; t < 3 && !r.resvs.length; t++) {
         await new Promise(function (res) { setTimeout(res, 5000); });
         r = await rsvList();
         if (!r.ok) break;
       }
     }
-    if (hint) hint.textContent = r.resvs.length + ' حجز';
+    if (H()) H().textContent = r.resvs.length + ' حجز';
+    const box = B();
     if (!box) return;
     if (!r.resvs.length) { box.innerHTML = '<div class="note">مفيش حجوزات على السيرفر لسه.</div>'; return; }
     box.innerHTML = '<table class="tbl"><thead><tr><th>الحجز</th><th>العميل</th><th>الموعد</th><th>أفراد</th><th>المصدر</th></tr></thead><tbody>' +
