@@ -3160,6 +3160,7 @@ window.DATA.lights = [
       (async function () {
         try { await srvPull(); } catch (e) {}   // نقرا المخزون بعد ما السيرفر خصمه
         try { if (window.__PUSH) await window.__PUSH(); } catch (e) {}
+        window.__BUSY = false;
       })();
     };
     const failed = function () {
@@ -3167,9 +3168,11 @@ window.DATA.lights = [
       state.orders.unshift(order);
       state.lastOrderId = id;
       save(); location.hash = '#/order/' + id;
+      window.__BUSY = false;
       toast('الطلب اتحفظ على جهازك — هيتبعت للمحل أول ما النت يرجع');
     };
     if (!window.__ORD) { failed(); return; }
+    window.__BUSY = true;
     toast('بنبعت الطلب للمحل…');
     window.__ORD.send(order).then(function (r) { if (r && r.ok) { try { if (window.__APPLYSTOCK) window.__APPLYSTOCK(r.json && r.json.stock); } catch (e) {} commit(); } else failed(); }).catch(failed);
   }
@@ -5131,5 +5134,51 @@ window.DATA.lights = [
 })();
 </script>
 
+
+<script>
+/* ==== تحديث تلقائى: العميل مش بيعمل أى حاجة ==== */
+(function () {
+  window.__autoUpdate = true;
+  if (!('serviceWorker' in navigator)) return;
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  var lastReload = 0;
+  try { lastReload = Number(sessionStorage.getItem('__swReloadAt') || 0); } catch (e) {}
+  function busy() {
+    try {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
+      if (window.__BUSY) return true;
+      var h = String(location.hash || '');
+      if (h.indexOf('#/checkout') === 0 || h.indexOf('#/cart') === 0 || h.indexOf('#/confirm') === 0) return true;
+    } catch (e) {}
+    return false;
+  }
+  function reloadSoon() {
+    if (Date.now() - lastReload < 30000) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (!busy() || tries > 90) {
+        clearInterval(t);
+        try { sessionStorage.setItem('__swReloadAt', String(Date.now())); } catch (e) {}
+        location.reload();
+      }
+    }, 1000);
+  }
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e && e.data && e.data.type === 'updated') reloadSoon();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) { hadCtrl = true; return; }
+    reloadSoon();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('45-baqalty-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      setInterval(function () { try { reg.update(); } catch (e) {} }, 60000);
+    }).catch(function () {});
+  });
+})();
+</script>
 </body>
 </html>

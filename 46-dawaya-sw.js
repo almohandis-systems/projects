@@ -1,4 +1,4 @@
-const CACHE='46-dawaya-v5';
+const CACHE='46-dawaya-v6';
 const OWN='46-dawaya-';
 const PAGE='./46-dawaya.html';
 const PRECACHE=['./46-dawaya.html','./46-dawaya-manifest.json','./46-dawaya-icon-192.png','./46-dawaya-icon-512.png'];
@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf(OWN)===0 && k!==CACHE).map(k=>caches.delete(k))); }catch(err){}
     await self.clients.claim();
+    try { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(function (c) { try { c.postMessage({ type: 'updated', cache: CACHE }); } catch (e) {} }); } catch (e) {}
   })());
 });
 self.addEventListener('fetch',e=>{

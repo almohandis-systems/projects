@@ -1,4 +1,4 @@
-const CACHE='47-halaly-v5';
+const CACHE='47-halaly-v6';
 const OWN='47-halaly-';
 const PAGE='./47-halaly.html';
 const PRECACHE=['./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];
@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf(OWN)===0 && k!==CACHE).map(k=>caches.delete(k))); }catch(err){}
     await self.clients.claim();
+    try { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(function (c) { try { c.postMessage({ type: 'updated', cache: CACHE }); } catch (e) {} }); } catch (e) {}
   })());
 });
 self.addEventListener('fetch',e=>{

@@ -1,4 +1,4 @@
-const CACHE='45-baqalty-v5';
+const CACHE='45-baqalty-v6';
 const OWN='45-baqalty-';
 const PAGE='./45-baqalty.html';
 const PRECACHE=['./45-baqalty.html','./45-baqalty-manifest.json','./45-baqalty-icon-192.png','./45-baqalty-icon-512.png'];
@@ -9,6 +9,7 @@ self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
     try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf(OWN)===0 && k!==CACHE).map(k=>caches.delete(k))); }catch(err){}
     await self.clients.claim();
+    try { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(function (c) { try { c.postMessage({ type: 'updated', cache: CACHE }); } catch (e) {} }); } catch (e) {}
   })());
 });
 self.addEventListener('fetch',e=>{

@@ -59,4 +59,51 @@
   setInterval(pushManifest, 5000);
 })();
 </script>
-<script type="module" src="./49-madar.js"></script></body></html>
+<script type="module" src="./49-madar.js"></script>
+<script>
+/* ==== تحديث تلقائى: العميل مش بيعمل أى حاجة ==== */
+(function () {
+  window.__autoUpdate = true;
+  if (!('serviceWorker' in navigator)) return;
+  var hadCtrl = !!navigator.serviceWorker.controller;
+  var lastReload = 0;
+  try { lastReload = Number(sessionStorage.getItem('__swReloadAt') || 0); } catch (e) {}
+  function busy() {
+    try {
+      var a = document.activeElement;
+      if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT' || a.isContentEditable)) return true;
+      if (window.__BUSY) return true;
+      if (document.querySelector('.md-sheet') || document.querySelector('[role="dialog"]')) return true;
+      var h = String(location.hash || '');
+      if (h.indexOf('#/checkout') === 0 || h.indexOf('#/cart') === 0 || h.indexOf('#/confirm') === 0) return true;
+    } catch (e) {}
+    return false;
+  }
+  function reloadSoon() {
+    if (Date.now() - lastReload < 30000) return;
+    var tries = 0;
+    var t = setInterval(function () {
+      tries++;
+      if (!busy() || tries > 90) {
+        clearInterval(t);
+        try { sessionStorage.setItem('__swReloadAt', String(Date.now())); } catch (e) {}
+        location.reload();
+      }
+    }, 1000);
+  }
+  navigator.serviceWorker.addEventListener('message', function (e) {
+    if (e && e.data && e.data.type === 'updated') reloadSoon();
+  });
+  navigator.serviceWorker.addEventListener('controllerchange', function () {
+    if (!hadCtrl) { hadCtrl = true; return; }
+    reloadSoon();
+  });
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('49-madar-sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+      try { reg.update(); } catch (e) {}
+      setInterval(function () { try { reg.update(); } catch (e) {} }, 60000);
+    }).catch(function () {});
+  });
+})();
+</script>
+</body></html>
