@@ -2951,6 +2951,81 @@ window.DATA.lights = [
 /* حلالي — منطق التطبيق (نسخة عرض تعمل من غير سيرفر) */
 (function () {
   const D = window.DATA;
+  const DEF_ADDRS = JSON.parse(JSON.stringify(D.addresses || []));
+  const DEF_MODES = JSON.parse(JSON.stringify(D.modes || []));
+  const DEF_PRODUCTS = JSON.parse(JSON.stringify(D.products || []));
+  const toNum = (v, d) => { const n = Number(v); return isFinite(n) ? n : d; };
+  function fixAddr(list) {
+    const src = Array.isArray(list) ? list : [];
+    const out = [];
+    src.forEach(function (a) {
+      if (!a || !a.id) return;
+      const d = DEF_ADDRS.filter(function (x) { return x.id === a.id; })[0] || DEF_ADDRS[0] || {};
+      out.push({
+        id: a.id,
+        label: (typeof a.label === 'string' && a.label.trim()) ? a.label : (d.label || a.id),
+        detail: (typeof a.detail === 'string' && a.detail.trim()) ? a.detail : (d.detail || ''),
+        fee: toNum(a.fee, toNum(d.fee, 0)),
+        eta: toNum(a.eta, toNum(d.eta, 45))
+      });
+    });
+    if (!out.length) return JSON.parse(JSON.stringify(DEF_ADDRS));
+    return out;
+  }
+  function fixModes(list) {
+    const src = Array.isArray(list) ? list : [];
+    const out = [];
+    src.forEach(function (m) {
+      if (!m || !m.id) return;
+      const d = DEF_MODES.filter(function (x) { return x.id === m.id; })[0] || {};
+      out.push({
+        id: m.id,
+        label: (typeof m.label === 'string' && m.label.trim()) ? m.label : (d.label || m.id),
+        emoji: m.emoji || d.emoji || '\u{1F6F5}',
+        eta: (typeof m.eta === 'string' && m.eta.trim()) ? m.eta : (d.eta || ''),
+        extra: toNum(m.extra, toNum(d.extra, 0))
+      });
+    });
+    if (!out.length) return JSON.parse(JSON.stringify(DEF_MODES));
+    return out;
+  }
+  function fixProducts(list) {
+    const src = Array.isArray(list) ? list : [];
+    const cur = {};
+    (D.products || []).forEach(function (p) { if (p && p.id) cur[p.id] = p; });
+    const out = [];
+    src.forEach(function (p) {
+      if (!p || !p.id) return;
+      const b = cur[p.id] || {};
+      const o = Object.assign({}, b, p);
+      o.price = toNum(p.price, toNum(b.price, 0));
+      o.stock = toNum(p.stock, toNum(b.stock, 0));
+      o.oldPrice = toNum(p.oldPrice, toNum(b.oldPrice, 0));
+      out.push(o);
+    });
+    if (!out.length) return JSON.parse(JSON.stringify(DEF_PRODUCTS));
+    return out;
+  }
+  function srvDataOk() {
+    const ad = D.addresses || [], md = D.modes || [], pr = D.products || [];
+    if (!ad.length || !md.length || !pr.length) return false;
+    for (let i = 0; i < ad.length; i++) { const a = ad[i]; if (!a.id || !isFinite(Number(a.fee)) || !isFinite(Number(a.eta))) return false; }
+    for (let i = 0; i < md.length; i++) { const m = md[i]; if (!m.id || !isFinite(Number(m.extra))) return false; }
+    for (let i = 0; i < pr.length; i++) { const p = pr[i]; if (!p.id || !isFinite(Number(p.price))) return false; }
+    return true;
+  }
+  function fixAll() {
+    D.addresses = fixAddr(D.addresses);
+    D.modes = fixModes(D.modes);
+    D.products = fixProducts(D.products);
+    state.points = toNum(state.points, 0);
+    state.cart = (state.cart || []).filter(function (it) {
+      return it && it.pid && D.products.some(function (p) { return p.id === it.pid; });
+    });
+    state.cart.forEach(function (it) { it.qty = Math.max(1, toNum(it.qty, 1)); });
+    if (!D.addresses.some(function (a) { return a.id === state.addressId; })) state.addressId = D.addresses[0].id;
+    if (!D.modes.some(function (m) { return m.id === state.modeId; })) state.modeId = D.modes[0].id;
+  }
   const KEY = 'halaly_v1';
   const render = () => { if (window.BAQ && window.BAQ.render) window.BAQ.render(); };
 
@@ -4384,6 +4459,8 @@ window.DATA.lights = [
 
   window.__ask = answer;
   A.load();
+  try { fixAll(); } catch (e) {}
+  try { A.save(); } catch (e) {}
   // هوك عرض: ?seed=cart يملأ السلة بأصناف تجريبية للتصوير والعرض
   const seed = new URLSearchParams(location.search).get('seed');
   if (seed === 'cart' && !S.cart.length) {
@@ -4488,6 +4565,7 @@ window.DATA.lights = [
       store: { name: (D.brand && D.brand.name) || 'المتجر' },
       brand: D.brand, hero: D.hero, content: S.content,
       products: D.products, categories: D.categories, addresses: D.addresses, modes: D.modes,
+      imgs: srvImgMap(),
       themeId: S.themeId, light: S.light, textScale: S.textScale,
       savedAt: new Date().toISOString()
     }, 0) };
@@ -4502,9 +4580,30 @@ window.DATA.lights = [
     } catch (e) { return { ok: false, code: -1, json: null }; }
   }
 
+  function srvImgMap() {
+    const o = {};
+    const m = (S && S.imgs) || {};
+    for (const k in m) {
+      const v = m[k];
+      if (typeof v === 'string' && v.indexOf('data:') !== 0 && v.indexOf('blob:') !== 0 && v.indexOf('http') === 0) o[k] = v;
+    }
+    return o;
+  }
+  async function srvImgPut(id, dataUrl) {
+    const p = srvPass(); if (!p) return '';
+    const m = /^data:([^;]+);base64,([\s\S]*)$/.exec(dataUrl || ''); if (!m) return '';
+    try {
+      const r = await fetch(SRV + '/img', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-pass': p }, body: JSON.stringify({ app: SRV_APP, id: String(id), mime: m[1], data: m[2] }) });
+      if (r.status === 401) { srvSetPass(''); return ''; }
+      if (!r.ok) return '';
+      return SRV + '/img/' + SRV_APP + '/' + encodeURIComponent(id) + '?v=' + Date.now();
+    } catch (e) { return ''; }
+  }
   async function srvPush(pass) {
     const p = pass || srvPass();
     if (!p) return { ok: false, code: 0 };
+    fixAll();
+    if (!srvDataOk()) return { ok: false, code: 'incomplete' };
     let body;
     try { body = srvPayload(); } catch (e) { return { ok: false, code: 'payload:' + ((e && e.message) || e) }; }
     const res = await srvPost(p, body);
@@ -4557,16 +4656,19 @@ window.DATA.lights = [
         if (pushedAt && srvAt && srvAt <= pushedAt) return;
       }
       // دمج: بناخد إعدادات المتجر من السيرفر، وبنسيب سلة وحساب الزائر زى ما هما
-      if (Array.isArray(s.products) && s.products.length) D.products = s.products;
+      if (Array.isArray(s.products) && s.products.length) D.products = fixProducts(s.products);
       if (Array.isArray(s.categories) && s.categories.length) D.categories = s.categories;
-      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = s.addresses;
-      if (Array.isArray(s.modes) && s.modes.length) D.modes = s.modes;
+      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = fixAddr(s.addresses);
+      if (Array.isArray(s.modes) && s.modes.length) D.modes = fixModes(s.modes);
+      if (!D.addresses.some(function (a) { return a.id === state.addressId; })) state.addressId = D.addresses[0].id;
+      if (!D.modes.some(function (m) { return m.id === state.modeId; })) state.modeId = D.modes[0].id;
       if (s.brand) Object.assign(D.brand, s.brand);
       if (s.hero) Object.assign(D.hero, s.hero);
       if (s.content) S.content = s.content;
       if (s.themeId) S.themeId = s.themeId;
       if (s.light) S.light = s.light;
       if (s.textScale) S.textScale = s.textScale;
+      if (s.imgs && typeof s.imgs === 'object') { S.imgs = Object.assign({}, S.imgs || {}, s.imgs); }
       try { A.save(); } catch (e) {}   // نثبّت إعدادات السيرفر فى تخزين الجهاز
       if (typeof render === 'function') render();
       window.__srvPulled = (s.savedAt || 'yes');
@@ -4767,8 +4869,13 @@ window.DATA.lights = [
             if (data.length > 900000) data = cv.toDataURL('image/jpeg', 0.55);
             S.imgs[id] = data; A.save();
             if (window.__SAVE_ERR) { A.toast('الصورة كبيرة على مساحة الجهاز — جرّب صورة أصغر'); }
-            else A.toast('الصورة اتحفظت وظهرت فى المتجر ✓');
+            else A.toast('بترفع الصورة للسيرفر…');
             refresh();
+            srvImgPut(id, data).then(function (u) {
+              if (!u) { if (!window.__SAVE_ERR) A.toast('الصورة اتحفظت على الجهاز ✓ — اربط السيرفر عشان تبان لكل الزوار'); return; }
+              S.imgs[id] = u; A.save(); refresh();
+              A.toast('الصورة اتحفظت على السيرفر ✓ وبتظهر لكل الزوار');
+            });
           };
           im.onerror = () => { A.toast('الملف ده مش صورة مقروءة'); };
           im.src = r.result;
