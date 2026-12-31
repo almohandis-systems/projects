@@ -4329,6 +4329,7 @@ window.DATA.lights = [
     try { body = srvPayload(); } catch (e) { return { ok: false, code: 'payload:' + ((e && e.message) || e) }; }
     const res = await srvPost(p, body);
     if (res.code === 401) srvSetPass('');
+    if (res.ok) { try { localStorage.setItem(SRV_APP + '.pushAt', String(Date.now())); } catch (e) {} }
     return res;
   }
 
@@ -4352,7 +4353,7 @@ window.DATA.lights = [
       srvSetPass(v);
       let push;
       try { push = await srvPost(v, srvPayload()); } catch (e) { push = { ok: false, code: 'payload' }; }
-      if (push.ok) A.toast('اتوصل ✓ والبيانات اتحفظت على السيرفر');
+      if (push.ok) { try { localStorage.setItem(SRV_APP + '.pushAt', String(Date.now())); } catch (e) {} A.toast('اتوصل ✓ والبيانات اتحفظت على السيرفر'); }
       else A.toast('اتوصل ✓ — بس حفظ البيانات رجع كود ' + push.code);
     } else if (check.code === 401) A.toast('كلمة السر غلط — جرّب تانى');
     else if (check.code === 429) A.toast('مقفول 15 دقيقة بعد محاولات غلط كتير');
@@ -4363,15 +4364,18 @@ window.DATA.lights = [
 
   async function srvPull() {
     try {
-      // مانمسحش تعديلات المالك المحلية: السحب من السيرفر يشتغل بس أول مرة على الجهاز أو لو مالوش بيانات محفوظة
-      let hasLocal = false;
-      try { hasLocal = !!localStorage.getItem(KEY); } catch (e) {}
-      if (hasLocal) return;
       const r = await fetch(SRV + '/settings?app=' + SRV_APP);
       if (!r.ok) return;
       const j = await r.json();
       const s = j && j.settings;
       if (!s || s.__verify) return;
+      // الزائر بياخد إعدادات السيرفر دايمًا (من غير ما نلمس سلته). المالك بس هو اللى بنحافظ على تعديلاته اللى لسه ما اتحفظتش.
+      if (srvPass()) {
+        let pushedAt = 0;
+        try { pushedAt = Number(localStorage.getItem(SRV_APP + '.pushAt') || 0); } catch (e) {}
+        const srvAt = Date.parse(s.savedAt || '') || 0;
+        if (pushedAt && srvAt && srvAt <= pushedAt) return;
+      }
       if (Array.isArray(s.products) && s.products.length) D.products = s.products;
       if (s.brand) Object.assign(D.brand, s.brand);
       if (s.hero) Object.assign(D.hero, s.hero);
