@@ -3150,12 +3150,18 @@ window.DATA.lights = [
       timeline: [{ stage: 0, at: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) }]
     };
     const commit = function () {
+      // نقص المخزون بعد ما الطلب يوصل فعلًا
+      state.cart.forEach(function (it) {
+        const p = P(it.pid);
+        if (p && typeof p.stock === 'number') p.stock = Math.max(0, p.stock - (Number(it.qty) || 0));
+      });
       state.orders.unshift(order);
       state.points += Math.round(Number(order.total || 0) / 10);
       state.lastOrderId = id;
       state.cart = []; state.coupon = null;
       save(); location.hash = '#/order/' + id;
       toast('الطلب اتسجل ووصل للمحل — رقم \u2068' + id + '\u2069');
+      try { if (window.__PUSH) window.__PUSH(); } catch (e) {}
     };
     const failed = function () {
       order.stage = -2;
@@ -4506,6 +4512,7 @@ window.DATA.lights = [
     } catch (e) { return { ok: false, code: -1 }; }
   }
   window.__ORD = { send: srvOrderSend, list: srvOrdersGet, stage: srvOrderStage };
+  window.__PUSH = function () { try { return srvPush(); } catch (e) {} };
   function lockView() {
     return '<div class="wrap"><div class="ctl"><div class="ctl-card" style="max-width:460px;margin:30px auto">' +
       '<h3>لوحة المالك</h3><div class="hint">محمية بكلمة سر المالك. اكتبها مرة واحدة والجهاز يفضل مفتوح.</div>' +
