@@ -5535,76 +5535,20 @@ window.SALMA_CFG = { app: 'dawaya', name: 'دوايا' };
     return vs.filter(function (v) { return /ar[-_]EG/i.test(v.lang); })[0] ||
            vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
   }
-  var actx = null, playing = 0;
-  function ensureCtx() {
-    try {
-      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      return actx;
-    } catch (e) { return null; }
-  }
-  function b64ToBuf(b64) {
-    var bin = atob(b64);
-    var arr = new Uint8Array(bin.length);
-    for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-    return arr.buffer;
-  }
-  // بيشتغل بـWebAudio: الصوت بيبدأ من نفس لمست الزرار (مش بيتقفل بسبب المتصفح)
-  function playMp3Chunks(chunks, rate) {
-    var ctx = ensureCtx();
-    if (!ctx) return false;
-    var when = ctx.currentTime + 0.05;
-    var i = 0;
-    (function step() {
-      if (i >= chunks.length) return;
-      var buf = b64ToBuf(chunks[i++]);
-      ctx.decodeAudioData(buf, function (decoded) {
-        var src = ctx.createBufferSource();
-        src.buffer = decoded;
-        try { src.preservesPitch = false; } catch (e) {}
-        src.playbackRate.value = rate || 1;
-        src.connect(ctx.destination);
-        src.start(Math.max(when, ctx.currentTime + 0.02));
-        when = Math.max(when, ctx.currentTime + 0.02) + decoded.duration / (rate || 1);
-        playing++;
-        window.__slmPlaying = playing;
-        src.onended = function () { playing = Math.max(0, playing - 1); };
-        step();
-      }, function () { step(); });
-    })();
-    return true;
-  }
-  function speakDevice(text, pr) {
+  function speak(text, which) {
+    // نفس محرك مرحبا بالحرف: أصوات الجهاز، ar-EG الأول ثم أى عربى، rate 1 / pitch 1.05
     try {
       if (!('speechSynthesis' in window)) return false;
+      var pr = PRESETS[which || preset] || PRESETS.salma;
       var v = pickVoiceAr();
       if (!v) return false;
       var u = new SpeechSynthesisUtterance(String(text || '').slice(0, 400));
-      u.voice = v; u.lang = v.lang; u.rate = pr.rate; u.pitch = pr.pitch;
+      u.voice = v; u.lang = v.lang;
+      u.rate = pr.rate; u.pitch = pr.pitch;
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
       return true;
     } catch (e) { return false; }
-  }
-  function speak(text, which) {
-    var pr = PRESETS[which || preset] || PRESETS.salma;
-    var body = String(text || '').slice(0, 500);
-    if (!body) return true;
-    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-    ensureCtx();   // بنفتح محرك الصوت جوه نفس اللمسة
-    // صوت حقيقى من السيرفر (نفس فكرة TTS) — بيشتغل على أى موبايل
-    fetch(SRV + '/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: body, lang: 'ar' }) })
-      .then(function (r) { return r.json(); })
-      .then(function (j) {
-        if (j && j.chunks && j.chunks.length) playMp3Chunks(j.chunks, pr.rate);
-        else speakDevice(body, pr);
-      })
-      .catch(function () { speakDevice(body, pr); });
-    return true;
-  }
-  function sampleFor(which) {
-    var pr = PRESETS[which] || PRESETS.salma;
-    return 'أهلاً بيك، أنا سلمى من شركة المهندس سيستمز.';
   }
   function bubble(who, text) {
     var b = el('div', 'slm-b ' + (who === 'me' ? 'is-me' : 'is-bot'), text);
