@@ -3005,6 +3005,7 @@ window.DATA.lights = [
     if (!D.addresses.some(function (a) { return a.id === state.addressId; })) state.addressId = D.addresses[0].id;
     if (!D.modes.some(function (m) { return m.id === state.modeId; })) state.modeId = D.modes[0].id;
   }
+  window.__FIX = { addr: fixAddr, modes: fixModes, products: fixProducts, all: fixAll, ok: srvDataOk };
   const KEY = 'baqalty_v1';
   const render = () => { if (window.BAQ && window.BAQ.render) window.BAQ.render(); };
 
@@ -4254,7 +4255,7 @@ window.DATA.lights = [
   window.addEventListener('offline', () => { S.offline = true; render(); });
 
   A.load();
-  try { fixAll(); } catch (e) {}
+  try { window.__FIX.all(); } catch (e) {}
   try { A.save(); } catch (e) {}
   // هوك عرض: ?seed=cart يملأ السلة بأصناف تجريبية للتصوير والعرض
   const seed = new URLSearchParams(location.search).get('seed');
@@ -4397,8 +4398,8 @@ window.DATA.lights = [
   async function srvPush(pass) {
     const p = pass || srvPass();
     if (!p) return { ok: false, code: 0 };
-    fixAll();
-    if (!srvDataOk()) return { ok: false, code: 'incomplete' };
+    window.__FIX.all();
+    if (!window.__FIX.ok()) return { ok: false, code: 'incomplete' };
     let body;
     try { body = srvPayload(); } catch (e) { return { ok: false, code: 'payload:' + ((e && e.message) || e) }; }
     const res = await srvPost(p, body);
@@ -4451,10 +4452,10 @@ window.DATA.lights = [
         if (pushedAt && srvAt && srvAt <= pushedAt) return;
       }
       // دمج: بناخد إعدادات المتجر من السيرفر، وبنسيب سلة وحساب الزائر زى ما هما
-      if (Array.isArray(s.products) && s.products.length) D.products = fixProducts(s.products);
+      if (Array.isArray(s.products) && s.products.length) D.products = window.__FIX.products(s.products);
       if (Array.isArray(s.categories) && s.categories.length) D.categories = s.categories;
-      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = fixAddr(s.addresses);
-      if (Array.isArray(s.modes) && s.modes.length) D.modes = fixModes(s.modes);
+      if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = window.__FIX.addr(s.addresses);
+      if (Array.isArray(s.modes) && s.modes.length) D.modes = window.__FIX.modes(s.modes);
       if (!D.addresses.some(function (a) { return a.id === state.addressId; })) state.addressId = D.addresses[0].id;
       if (!D.modes.some(function (m) { return m.id === state.modeId; })) state.modeId = D.modes[0].id;
       if (s.brand) Object.assign(D.brand, s.brand);
