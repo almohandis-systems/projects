@@ -5252,8 +5252,22 @@ window.SALMA_CFG = { app: 'baqalty', name: 'بقالتي' };
   try { voiceName = localStorage.getItem('salma.voice') || ''; } catch (e) {}
 
   function el(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
+  function localState() {
+    try {
+      var raw = localStorage.getItem('madar.state.v1');
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      return st || null;
+    } catch (e) { return null; }
+  }
   function ctxCatalog() {
     try {
+      var st = localState();
+      if (!window.APP && !window.DATA && st) {
+        return (st.products || []).slice(0, 60).map(function (p) {
+          return { name: p.name, price: p.price, unit: p.unit || 'قطعة', stock: (typeof p.qty === 'number' ? p.qty : 1), cat: p.cat || '' };
+        });
+      }
       var D = (window.APP && window.APP.D) || window.DATA || {};
       var prods = (D.products || []).slice(0, 60).map(function (p) {
         return { name: p.name, price: p.price, unit: p.unit || 'قطعة', stock: (typeof p.stock === 'number' ? p.stock : (typeof p.qty === 'number' ? p.qty : 1)), cat: p.cat || '' };
@@ -5263,6 +5277,8 @@ window.SALMA_CFG = { app: 'baqalty', name: 'بقالتي' };
   }
   function ctxStore() {
     try {
+      var st = localState();
+      if (!window.APP && !window.DATA && st) return { name: (st.settings && (st.settings.storeName || st.settings.receiptHeader)) || CFG.name || 'المتجر' };
       var D = (window.APP && window.APP.D) || window.DATA || {};
       return { name: (D.brand && D.brand.name) || CFG.name || 'المتجر' };
     } catch (e) { return { name: CFG.name || 'المتجر' }; }

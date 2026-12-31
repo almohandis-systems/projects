@@ -9631,12 +9631,26 @@
         "\u0628\u064A\u0639 \u062C\u062F\u064A\u062F ",
         /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-cta-plus", children: "+" })
       ] }),
-      /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-stats", children: [
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0645\u0628\u064A\u0639\u0627\u062A \u0627\u0644\u0648\u0631\u062F\u064A\u0629", value: money(t.cash + t.card + t.credit, s.settings.currency), sub: t.count + " \u0641\u0648\u0627\u062A\u064A\u0631" }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0643\u0627\u0634 \u0641\u064A \u0627\u0644\u062F\u0631\u062C", value: money(t.expected, s.settings.currency), sub: "\u0645\u062A\u0648\u0642\u0639 \u0628\u0639\u062F \u0627\u0644\u062D\u0631\u0643\u0627\u062A" }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0622\u062C\u0644 \u0639\u0644\u0649 \u0627\u0644\u0639\u0645\u0644\u0627\u0621", value: money(s.clients.reduce((a, c) => a + c.balance, 0), s.settings.currency), sub: s.clients.filter((c) => c.balance > 0).length + " \u0639\u0644\u064A\u0647\u0645 \u0622\u062C\u0644" }),
-        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)(Stat, { label: "\u0623\u0635\u0646\u0627\u0641 \u062A\u062D\u062A \u0627\u0644\u062D\u062F", value: String(low.length), sub: low.length ? "\u0645\u062D\u062A\u0627\u062C\u0629 \u0637\u0644\u0628 \u0634\u0631\u0627\u0621" : "\u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u062A\u0645\u0627\u0645", tone: low.length ? "down" : void 0 })
-      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("section", { className: "md-quickrow", children: [
+        ["clients", "\u0627\u0644\u0639\u0645\u0644\u0627\u0621", "\u{1F465}"],
+        ["purchases", "\u0627\u0644\u0645\u0634\u062A\u0631\u064A\u0627\u062A", "\u{1F6D2}"],
+        ["sales", "\u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631", "\u{1F9FE}"],
+        ["stock", "\u0627\u0644\u0623\u0635\u0646\u0627\u0641", "\u{1F4E6}"]
+      ].map(([id, label, ic]) => /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-quickbtn", onClick: () => go(id), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-quickic", children: ic }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { children: label })
+      ] }, id)) }),
+      low.length ? /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("button", { type: "button", className: "md-warncard", onClick: () => go("stock"), children: [
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-warnic", children: "\u26A0\uFE0F" }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("span", { className: "md-warntxt", children: [
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("b", { children: [
+            low.length,
+            " \u0623\u0635\u0646\u0627\u0641 \u062A\u062D\u062A \u0627\u0644\u062D\u062F"
+          ] }),
+          /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("i", { children: "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0642\u0628\u0644 \u0645\u0627 \u062A\u0628\u064A\u0639" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime7.jsx)("span", { className: "md-warnmore", children: "\u2039 \u0627\u0644\u0643\u0644" })
+      ] }) : null,
       /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("div", { className: "md-two", children: [
         /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("section", { className: "md-card", children: [
           /* @__PURE__ */ (0, import_jsx_runtime7.jsxs)("header", { className: "md-card-head", children: [

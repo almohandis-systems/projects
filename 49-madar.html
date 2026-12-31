@@ -106,4 +106,220 @@
   });
 })();
 </script>
+
+<style>
+.slm-fab{position:fixed;inset-inline-start:12px;bottom:78px;z-index:80;display:inline-flex;align-items:center;gap:8px;
+  background:linear-gradient(135deg,#0F5C46,#12795B);color:#fff;border:0;border-radius:999px;padding:11px 16px;
+  font-family:inherit;font-weight:800;font-size:13px;box-shadow:0 14px 30px -14px rgb(15 92 70 / .9);cursor:pointer}
+.slm-fab-ic{font-size:15px}
+.slm-sheet{position:fixed;inset:0;z-index:95;background:rgba(10,20,16,.45);display:none;align-items:flex-end}
+.slm-sheet.is-on{display:flex}
+.slm-card{background:#fff;width:100%;max-height:86vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;font-family:inherit;direction:rtl}
+.slm-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #EAE3D4}
+.slm-head b{display:block;font-size:16px}
+.slm-head span{font-size:11.5px;color:#7A8A83}
+.slm-x{border:0;background:#F4EFE3;border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer}
+.slm-msgs{flex:1;overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:180px}
+.slm-b{max-width:86%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.7}
+.slm-b.is-bot{background:#F6F2E8;border:1px solid #EAE3D4;align-self:flex-start}
+.slm-b.is-me{background:#0F5C46;color:#fff;align-self:flex-end}
+.slm-row{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #EAE3D4}
+.slm-in{flex:1;border:1px solid #EAE3D4;border-radius:12px;padding:11px 12px;font-family:inherit;font-size:13.5px}
+.slm-mic,.slm-send{border:0;border-radius:12px;padding:0 14px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer}
+.slm-mic{background:#FBF1DA;color:#7A5A12}
+.slm-mic.is-rec{background:#B42318;color:#fff}
+.slm-send{background:linear-gradient(135deg,#E7BE55,#D9A93B);color:#2B2210}
+
+</style>
+<script>
+window.SALMA_CFG = { app: 'madar', name: 'مدار' };
+/* ===== سلمى — مساعدة شركة المهندس سيستمز (واجهة مشتركة) ===== */
+(function () {
+  var CFG = window.SALMA_CFG || {};
+  var APP = CFG.app || 'app';
+  var SRV = 'https://almohandis-app-brain.almohandissystems.workers.dev';
+  var FACT = [
+    'الشركة: المهندس سيستمز (ALMOHANDIS SYSTEMS) — شركة برمجيات أونلاين، بتخدم أى مكان فى مصر والخليج.',
+    'مؤسس الشركة: المهندس رامى نبيل على.',
+    'خدمات الشركة: أنظمة كاشير وإدارة، متاجر إلكترونية، مواقع مطاعم ومساعد استقبال صوتى، تطبيقات طلبات.',
+    'الأسعار والباقات: باقة ٤٥٠ جنيه فى الشهر للتطبيقات والمتاجر.'
+  ];
+  var hist = [];
+  var msgsEl, inputEl, sheetEl, log = [];
+  var voiceName = '';
+  try { voiceName = localStorage.getItem('salma.voice') || ''; } catch (e) {}
+
+  function el(tag, cls, txt) { var d = document.createElement(tag); if (cls) d.className = cls; if (txt != null) d.textContent = txt; return d; }
+  function localState() {
+    try {
+      var raw = localStorage.getItem('madar.state.v1');
+      if (!raw) return null;
+      var st = JSON.parse(raw);
+      return st || null;
+    } catch (e) { return null; }
+  }
+  function ctxCatalog() {
+    try {
+      var st = localState();
+      if (!window.APP && !window.DATA && st) {
+        return (st.products || []).slice(0, 60).map(function (p) {
+          return { name: p.name, price: p.price, unit: p.unit || 'قطعة', stock: (typeof p.qty === 'number' ? p.qty : 1), cat: p.cat || '' };
+        });
+      }
+      var D = (window.APP && window.APP.D) || window.DATA || {};
+      var prods = (D.products || []).slice(0, 60).map(function (p) {
+        return { name: p.name, price: p.price, unit: p.unit || 'قطعة', stock: (typeof p.stock === 'number' ? p.stock : (typeof p.qty === 'number' ? p.qty : 1)), cat: p.cat || '' };
+      });
+      return prods;
+    } catch (e) { return []; }
+  }
+  function ctxStore() {
+    try {
+      var st = localState();
+      if (!window.APP && !window.DATA && st) return { name: (st.settings && (st.settings.storeName || st.settings.receiptHeader)) || CFG.name || 'المتجر' };
+      var D = (window.APP && window.APP.D) || window.DATA || {};
+      return { name: (D.brand && D.brand.name) || CFG.name || 'المتجر' };
+    } catch (e) { return { name: CFG.name || 'المتجر' }; }
+  }
+  function speak(text) {
+    try {
+      if (!('speechSynthesis' in window)) return;
+      var u = new SpeechSynthesisUtterance(String(text || '').slice(0, 400));
+      var vs = speechSynthesis.getVoices() || [];
+      var v = voiceName ? vs.filter(function (x) { return x.name === voiceName; })[0] : null;
+      if (!v) v = vs.filter(function (x) { return /ar/i.test(x.lang); })[0] || null;
+      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = 'ar-EG'; }
+      u.rate = 1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function bubble(who, text) {
+    var b = el('div', 'slm-b ' + (who === 'me' ? 'is-me' : 'is-bot'), text);
+    log.push({ role: who === 'me' ? 'user' : 'assistant', content: text });
+    if (msgsEl) { msgsEl.appendChild(b); msgsEl.scrollTop = msgsEl.scrollHeight; }
+    return b;
+  }
+  async function ask(text) {
+    var r = await fetch(SRV + '/chat', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ app: APP, store: ctxStore(), catalog: ctxCatalog(), knowledge: FACT, messages: log.slice(-8) })
+    });
+    var j = await r.json();
+    return (j && j.reply) || '';
+  }
+  function regexLead(convo) {
+    var out = {};
+    var ph = convo.match(/(\+?\d[\d\s-]{7,16})/);
+    if (ph) {
+      var digits = ph[1].replace(/[^0-9]/g, '');
+      if (digits.length >= 8 && digits.length <= 15) out.phone = digits;
+    }
+    var nm = convo.match(/(?:اسمى|اسمي|انا|أنا|my name is|i am|i'm)\s+([\u0600-\u06FFA-Za-z]{2,20})/i);
+    if (nm) out.name = nm[1].trim();
+    return out;
+  }
+  async function extractLead() {
+    try {
+      var convo = log.slice(-10).map(function (m) { return (m.role === 'user' ? 'عميل: ' : 'سلمى: ') + m.content; }).join('\n');
+      if (convo.length < 12) return;
+      var quick = regexLead(convo);
+      if (quick.phone || quick.name) {
+        var lastQ = (log.filter(function (m) { return m.role === 'user'; }).pop() || {}).content || '';
+        await fetch(SRV + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: APP, lead: { name: quick.name || '', phone: quick.phone || '', need: String(lastQ).slice(0, 200), summary: convo.slice(-300) } }) });
+      }
+      var r = await fetch(SRV + '/chat', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          app: APP, store: ctxStore(), catalog: [], knowledge: FACT,
+          messages: [{ role: 'user', content: 'استخرج من المحادثة دى بيانات العميل. رد بـ JSON فقط بالشكل: {"name":"","phone":"","need":"","summary":""}. لو حاجة مش موجودة سيبها فاضية.\n\n' + convo }]
+        })
+      });
+      var j = await r.json();
+      var t = String((j && j.reply) || '');
+      var m = t.match(/\{[\s\S]*\}/);
+      if (!m) return;
+      var o = JSON.parse(m[0]);
+      if (!o || (!o.name && !o.phone && !o.need)) return;
+      var bad = ['سلمى', 'المهندس', 'شركة', 'المتجر', 'salma', 'ahmed'];
+      var nm2 = String(o.name || '').trim();
+      if (nm2 && bad.indexOf(nm2.toLowerCase()) > -1) delete o.name;
+      if (quick.name) o.name = quick.name;      // الاسم اللى العميل قاله بنفسه أدق
+      if (quick.phone) o.phone = quick.phone;
+      if (!o.name && !o.phone && !o.need) return;
+      await fetch(SRV + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: APP, lead: o }) });
+    } catch (e) {}
+  }
+  function build() {
+    var btn = el('button', 'slm-fab'); btn.type = 'button';
+    btn.innerHTML = '<span class="slm-fab-ic">🎙️</span><span>سلمى</span>';
+    document.body.appendChild(btn);
+
+    sheetEl = el('div', 'slm-sheet');
+    sheetEl.innerHTML =
+      '<div class="slm-card">' +
+      '<header class="slm-head"><div><b>سلمى</b><span>مساعدة شركة المهندس سيستمز</span></div><button class="slm-x" type="button">✕</button></header>' +
+      '<div class="slm-msgs"></div>' +
+      '<div class="slm-row"><input class="slm-in" placeholder="اكتب سؤالك…"><button class="slm-mic" type="button">🎤</button><button class="slm-send" type="button">إرسال</button></div>' +
+      '</div>';
+    document.body.appendChild(sheetEl);
+    msgsEl = sheetEl.querySelector('.slm-msgs');
+    inputEl = sheetEl.querySelector('.slm-in');
+
+    btn.addEventListener('click', function () {
+      sheetEl.classList.add('is-on');
+      if (!msgsEl.childNodes.length) bubble('bot', 'أهلاً بيك 👋 أنا سلمى من شركة المهندس سيستمز. أسألنى عن أى صنف أو سعر، أو أى حاجة عن الشركة.');
+      setTimeout(function () { inputEl.focus(); }, 200);
+    });
+    sheetEl.querySelector('.slm-x').addEventListener('click', function () { sheetEl.classList.remove('is-on'); });
+    sheetEl.addEventListener('click', function (e) { if (e.target === sheetEl) sheetEl.classList.remove('is-on'); });
+
+    async function send() {
+      var t = String(inputEl.value || '').trim();
+      if (!t) return;
+      inputEl.value = '';
+      bubble('me', t);
+      var wait = bubble('bot', 'بفكر…');
+      try {
+        var reply = await ask(t);
+        wait.textContent = reply || 'مش قادرة أرد دلوقتى — جرّب تانى.';
+        log[log.length - 1].content = wait.textContent;
+        if (reply) speak(reply);
+        extractLead();
+      } catch (e) {
+        wait.textContent = 'مفيش نت — جرّب لما يرجع.';
+      }
+    }
+    sheetEl.querySelector('.slm-send').addEventListener('click', send);
+    inputEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+
+    var rec = null, chunks = [];
+    sheetEl.querySelector('.slm-mic').addEventListener('click', async function () {
+      var mic = this;
+      if (rec && rec.state === 'recording') { rec.stop(); return; }
+      try {
+        var stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        rec = new MediaRecorder(stream); chunks = [];
+        rec.ondataavailable = function (e) { chunks.push(e.data); };
+        rec.onstop = async function () {
+          mic.classList.remove('is-rec');
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(chunks, { type: 'audio/webm' });
+          var b64 = await new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(String(fr.result).split(',')[1] || ''); }; fr.readAsDataURL(blob); });
+          if (!b64) return;
+          try {
+            var r = await fetch(SRV + '/stt', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ audio: b64, lang: 'ar' }) });
+            var j = await r.json();
+            if (j && j.text) { inputEl.value = j.text; send(); }
+            else bubble('bot', 'مش سمعتك كويس — اكتب سؤالك.');
+          } catch (e) { bubble('bot', 'الصوت مش شغال دلوقتى — اكتب سؤالك.'); }
+        };
+        rec.start(); mic.classList.add('is-rec');
+      } catch (e) { bubble('bot', 'الميكروفون مش مسموح بيه فى المتصفح ده.'); }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build); else build();
+})();
+
+</script>
 </body></html>

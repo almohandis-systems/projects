@@ -1962,3 +1962,72 @@ body,
   font-size: 18px;
   line-height: 1;
 }
+.md-quickrow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.md-quickbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  background: #fff;
+  border: 1px solid var(--md-line);
+  border-radius: 16px;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 11.5px;
+  color: var(--md-ink-2);
+  box-shadow: var(--md-shadow);
+  cursor: pointer;
+}
+.md-quickbtn:active {
+  transform: scale(.98);
+}
+.md-quickic {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #EAF3EE;
+  font-size: 16px;
+}
+.md-warncard {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: right;
+  background: #FDF6E6;
+  border: 1px solid #F0DFB4;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.md-warnic {
+  font-size: 18px;
+}
+.md-warntxt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.md-warntxt b {
+  font-size: 13px;
+  color: #7A5A12;
+}
+.md-warntxt i {
+  font-style: normal;
+  font-size: 11.5px;
+  color: #9A7B3A;
+}
+.md-warnmore {
+  font-size: 11.5px;
+  color: #9A7B3A;
+  font-weight: 800;
+}
