@@ -1498,7 +1498,7 @@
     max-height: none !important;
     overflow: visible !important;
   }
-  .md-sheet-head button,
+  .md-sheet-head,
   .md-sheet .md-row button,
   .md-btn,
   .md-tabbar,
