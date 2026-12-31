@@ -1471,14 +1471,20 @@
   body {
     background: #fff !important;
   }
-  body > * {
-    display: none !important;
+  body * {
+    visibility: hidden !important;
+  }
+  .md-scrim,
+  .md-scrim * {
+    visibility: visible !important;
   }
   .md-scrim {
+    position: absolute !important;
+    inset: 0 !important;
     display: block !important;
-    position: static !important;
-    background: none !important;
+    background: #fff !important;
     padding: 0 !important;
+    overflow: visible !important;
   }
   .md-scrim .md-sheet {
     display: block !important;
@@ -1489,6 +1495,8 @@
     border: 0 !important;
     border-radius: 0 !important;
     transform: none !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
   .md-sheet-head button,
   .md-sheet .md-row button,
@@ -1498,12 +1506,10 @@
   .md-nav {
     display: none !important;
   }
-  .md-scrim,
-  .md-scrim * {
-    visibility: visible !important;
-  }
   .md-sheet-body {
     padding: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
   .md-list li,
   .md-row {
