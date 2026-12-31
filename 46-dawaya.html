@@ -3174,7 +3174,7 @@ window.DATA.lights = [
     const cls = p.stock <= 8 ? 'low' : '';
     return '<div class="stockline ' + cls + '"><i class="dotv"></i>' +
       (p.stock <= 8 ? ('آخر ' + p.stock + ' ' + p.unit) : ('متاح ' + p.stock + ' ' + p.unit)) +
-      ' • اتحدث قبل ' + p.upd + ' د</div>';
+      (typeof p.upd === 'number' ? (' • اتحدث قبل ' + p.upd + ' د') : '') + '</div>';
   }
 
   function card(p) {
