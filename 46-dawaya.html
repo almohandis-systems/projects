@@ -3891,7 +3891,7 @@ window.DATA.lights = [
 
   document.addEventListener('click', (e) => {
     if (e.target.id === 'askBtn') { const i = document.getElementById('askInput'); if (i) ask(i.value); return; }
-    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-slot],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-rx-submit],[data-rxquote],[data-rxaccept],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health],[data-ostage],[data-retry]');
+    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-slot],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-rx-submit],[data-rxquote],[data-rxaccept],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health],[data-ostage],[data-retry],[data-rxq2]');
     if (!t) return;
 
     if (t.dataset.nav) { location.hash = '#/' + t.dataset.nav; return; }
@@ -3919,9 +3919,28 @@ window.DATA.lights = [
     if (t.dataset.address) { A.setAddress(t.dataset.address); closeSheet(); return; }
     if (t.dataset.rxSubmit) {
       const note = (document.getElementById('rxNote') || {}).value || 'بدون ملاحظات';
-      const id = 'RX-' + (105 + (S.rx || []).length);
-      S.rx = S.rx || []; S.rx.unshift({ id: id, name: 'رامى نبيل', phone: '0100 111 2233', at: 'الآن', note: note, file: 'روشتة-' + id + '.jpg', status: 'جديدة', quote: null });
-      A.save(); A.toast('الروشتة وصلت للصيدلى — هيراجع ويبعت التسعيرة'); closeSheet(); return;
+      const tmp = window.__RXTMP;
+      if (!tmp || !tmp.data) { A.toast('ارفع صورة الروشتة الأول'); return; }
+      A.toast('بنرفع الروشتة للصيدلى…');
+      window.__RX.send({ data: tmp.data, mime: tmp.mime, cust: (S.cust || {}), note: note }).then(function (r) {
+        if (!r || !r.ok) { A.toast('الروشتة ما وصلتش للصيدلى — جرّب تانى'); return; }
+        S.rx = S.rx || [];
+        S.rx.unshift({ id: r.id, at: 'الآن', note: note, file: 'روشتة-' + r.id + '.jpg', status: 'مستلمة', quote: null, srv: true });
+        window.__RXTMP = null;
+        A.save(); A.toast('الروشتة وصلت للصيدلى ✓'); closeSheet();
+      });
+      return;
+    }
+    if (t.dataset.rxq2) {
+      const id = t.dataset.rxq2;
+      const el = document.getElementById('rxq-' + id);
+      const price = Number((el || {}).value);
+      if (!price) { A.toast('اكتب السعر الأول'); return; }
+      window.__RX.status(id, 'quoted', price).then(function (r) {
+        A.toast(r && r.ok ? 'التسعيرة اتبعتت للعميل ✓' : 'مش قادر أبعت التسعيرة');
+        if (r && r.ok) setTimeout(loadServerRxs, 300);
+      });
+      return;
     }
     if (t.dataset.rxquote) {
       const r = (S.rx || []).find((x) => x.id === t.dataset.rxquote); if (!r) return;
@@ -4459,6 +4478,39 @@ window.DATA.lights = [
       return SRV + '/img/' + SRV_APP + '/' + encodeURIComponent(id) + '?v=' + Date.now();
     } catch (e) { return ''; }
   }
+  async function srvRxSend(p) {
+    try {
+      const r = await fetch(SRV + '/rx', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, mime: p.mime, data: p.data, cust: p.cust || {}, note: p.note || '' }) });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, code: r.status, id: (j && j.id) || '' };
+    } catch (e) { return { ok: false, code: -1, id: '' }; }
+  }
+  async function srvRxGet(id) {
+    try {
+      const r = await fetch(SRV + '/rx/' + SRV_APP + '/' + encodeURIComponent(id));
+      if (!r.ok) return { ok: false, code: r.status };
+      return await r.json();
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  async function srvRxsList() {
+    const p = srvPass(); if (!p) return { ok: false, code: 0, rxs: [] };
+    try {
+      const r = await fetch(SRV + '/rxs?app=' + SRV_APP, { headers: { 'x-owner-pass': p } });
+      if (r.status === 401) { srvSetPass(''); return { ok: false, code: 401, rxs: [] }; }
+      const j = await r.json();
+      return { ok: r.ok, code: r.status, rxs: (j && j.rxs) || [] };
+    } catch (e) { return { ok: false, code: -1, rxs: [] }; }
+  }
+  async function srvRxStatus(id, status, price) {
+    const p = srvPass(); if (!p) return { ok: false, code: 0 };
+    try {
+      const r = await fetch(SRV + '/rx-status', { method: 'POST', headers: { 'content-type': 'application/json', 'x-owner-pass': p }, body: JSON.stringify({ app: SRV_APP, id: id, status: status, price: price }) });
+      if (r.status === 401) srvSetPass('');
+      return { ok: r.ok, code: r.status };
+    } catch (e) { return { ok: false, code: -1 }; }
+  }
+  window.__RX = { send: srvRxSend, get: srvRxGet, list: srvRxsList, status: srvRxStatus };
+  window.__SRV_BASE = SRV;
   async function srvOrderSend(o) {
     try {
       const r = await fetch(SRV + '/order', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: SRV_APP, order: o }) });
@@ -4580,7 +4632,23 @@ window.DATA.lights = [
       window.__srvPulled = (s.savedAt || 'yes');
     } catch (e) {}
   }
+  function srvRxSync() {
+    const list = (S.rx || []).filter(function (x) { return x && x.srv && x.status !== 'مقبولة'; });
+    list.forEach(function (x) {
+      window.__RX.get(x.id).then(function (j) {
+        if (!j || !j.ok) return;
+        if (j.status === 'quoted' && j.price) {
+          x.quote = { total: j.price, note: 'تسعيرة الصيدلى', items: [{ name: 'أصناف الروشتة', qty: 1, price: j.price }] };
+          x.status = 'اتسعرت';
+          A.save();
+          try { if (window.BAQ && window.BAQ.render) window.BAQ.render(); } catch (e) {}
+        } else if (j.status === 'ready') { x.status = 'جاهزة'; A.save(); }
+        else if (j.status === 'rejected') { x.status = 'مرفوضة'; A.save(); }
+      });
+    });
+  }
   setTimeout(srvPull, 900);
+  setTimeout(srvRxSync, 2500);
   setTimeout(srvPaint, 1000);
   document.addEventListener('click', function () { setTimeout(srvPaint, 80); }, true);
 
@@ -4655,9 +4723,39 @@ window.DATA.lights = [
   }
 
 
+  async function loadServerRxs() {
+    const box = document.getElementById('srvRxList'), hint = document.getElementById('srvRxHint');
+    if (hint) hint.textContent = 'بيجيب…';
+    const r = await window.__RX.list();
+    if (!r.ok) { if (hint) hint.textContent = r.code === 401 ? 'كلمة السر مش متوصلة' : ('مش قادر أجيب (' + r.code + ')'); return; }
+    if (hint) hint.textContent = r.rxs.length + ' روشتة';
+    if (!box) return;
+    if (!r.rxs.length) { box.innerHTML = '<div class="small">مفيش روشتات على السيرفر لسه.</div>'; return; }
+    const st = { new: 'مستلمة', quoted: 'اتسعرت', ready: 'جاهزة', rejected: 'مرفوضة' };
+    box.innerHTML = r.rxs.map(function (x) {
+      const c = x.cust || {};
+      return '<div class="ctl-card"><div class="between"><div><h3 style="margin:0">' + esc(x.id) + ' — ' + esc(c.name || 'عميل') + '</h3>' +
+        '<div class="hint" style="margin:4px 0 0">' + esc(String(x.ts || '').slice(0, 16).replace('T', ' ')) + ' • <span class="mono">' + esc(c.phone || '') + '</span></div></div>' +
+        '<span class="pill ' + (x.status === 'quoted' ? 'ok' : '') + '">' + esc(st[x.status] || x.status || '') + '</span></div>' +
+        '<div class="row" style="gap:10px;margin-top:12px;align-items:flex-start">' +
+        '<img src="' + esc(window.__SRV_BASE + '/rx-img/' + esc(x.app) + '/' + esc(x.id)) + '" style="flex:0 0 110px;width:110px;height:140px;object-fit:cover;border-radius:12px;border:1px solid var(--line)" alt="">' +
+        '<div style="flex:1"><div class="small">ملاحظة العميل: ' + esc(x.note || '—') + '</div>' +
+        (x.price ? '<div class="notice" style="margin-top:8px">التسعيرة: <b>' + A.money(x.price) + '</b></div>' : '') +
+        '<div class="row" style="gap:8px;margin-top:10px"><input class="field" id="rxq-' + esc(x.id) + '" type="number" placeholder="الإجمالى ج.م" style="max-width:140px" value="' + (x.price || '') + '">' +
+        '<button class="btn lime sm" data-rxq2="' + esc(x.id) + '">ابعت التسعيرة</button></div></div></div></div>';
+    }).join('');
+  }
+
   function rxTab() {
+    return '<div class="ctl-card"><h3>روشتات واردة من السيرفر</h3>' +
+      '<div class="hint">الروشتات اللى بيرفعها العملاء من أى جهاز بتظهر هنا مع الصورة وبيانات العميل.</div>' +
+      '<div class="row" style="gap:8px;margin:8px 0"><button class="btn lime sm" data-ctl="srv-rxs">جلب الروشتات</button><span class="tiny" id="srvRxHint">—</span></div>' +
+      '<div id="srvRxList"></div></div>' + rxLocal();
+  }
+
+  function rxLocal() {
     const list = (S.rx || []);
-    if (!list.length) return '<div class="ctl-card"><h3>روشتات واردة</h3><div class="small">مفيش روشتات لسه.</div></div>';
+    if (!list.length) return '<div class="ctl-card"><h3>روشتاتى (على الجهاز)</h3><div class="small">مفيش روشتات لسه.</div></div>';
     return list.map((r) => '<div class="ctl-card"><div class="between"><div><h3 style="margin:0">' + esc(r.id) + ' — ' + esc(r.name) + '</h3>' +
       '<div class="hint" style="margin:4px 0 0">' + esc(r.at) + ' • <span class="mono">' + esc(r.phone) + '</span></div></div>' +
       '<span class="pill ' + (r.status === 'جديدة' ? '' : 'ok') + '">' + esc(r.status) + '</span></div>' +
@@ -4795,6 +4893,29 @@ window.DATA.lights = [
       if (t.dataset.addr) { const a = D.addresses[Number(t.dataset.addr)]; if (a) { a[t.dataset.f] = t.type === 'number' ? Number(t.value) : t.value; A.save(); } return; }
     });
     root.addEventListener('change', (e) => {
+      if (e.target && e.target.id === 'rxFile') {
+        const f = e.target.files && e.target.files[0]; if (!f) return;
+        if (!/^image\//.test(f.type)) { A.toast('ارفع صورة (JPG/PNG)'); return; }
+        const r = new FileReader();
+        r.onload = () => {
+          const im = new Image();
+          im.onload = () => {
+            const max = 1200;
+            const sc = Math.min(1, max / Math.max(im.width, im.height));
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(im.width * sc); cv.height = Math.round(im.height * sc);
+            cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+            let data = cv.toDataURL('image/jpeg', 0.8);
+            if (data.length > 1600000) data = cv.toDataURL('image/jpeg', 0.6);
+            window.__RXTMP = { data: String(data).split(',')[1] || '', mime: 'image/jpeg' };
+            A.toast('الصورة جاهزة — دوس «ابعت الروشتة للصيدلى»');
+          };
+          im.onerror = () => A.toast('الملف ده مش صورة مقروءة');
+          im.src = r.result;
+        };
+        r.readAsDataURL(f);
+        return;
+      }
       const t = e.target;
       if (t.dataset.upload) {
         const f = t.files && t.files[0]; if (!f) return;
@@ -4835,6 +4956,7 @@ window.DATA.lights = [
       const t = e.target.closest('[data-ctl]'); if (!t) return;
       const a = t.dataset.ctl;
       if (a === 'lock-open') { if (window.__LOCK) window.__LOCK.open(); return; }
+      if (a === 'srv-rxs') { loadServerRxs(); return; }
       if (a === 'srv-orders') { loadServerOrders(); return; }
       if (a === 'save-all') { A.save(); var sh = document.getElementById('saveHint'); if (sh) sh.textContent = 'بيتحفظ…'; A.toast('جديد: الحفظ على السيرفر'); srvPush().then(function (r) { if (sh) sh.textContent = r.ok ? ('اتحفظ على السيرفر ✓ ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : 'اتحفظ على الجهاز بس'; if (!r.ok) A.toast(r.code === 401 ? 'كلمة السر غلط — اعمل ربط تانى' : 'السيرفر مش متاح — اتحفظ على الجهاز'); }); return; }
       else if (a === 'back') { if (history.length > 1) history.back(); else location.hash = '#/account'; return; }
