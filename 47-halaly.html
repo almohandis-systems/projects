@@ -4044,7 +4044,7 @@ window.DATA.lights = [
 
   document.addEventListener('click', (e) => {
     if (e.target.id === 'askBtn') { const i = document.getElementById('askInput'); if (i) ask(i.value); return; }
-    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-slot],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-dirkind],[data-place],[data-call],[data-scanrun],[data-scansample],[data-addrep],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health]');
+    const t = e.target.closest('[data-nav],[data-open],[data-add],[data-fav],[data-cat],[data-sort],[data-offer],[data-recipe],[data-qty],[data-sub],[data-mode],[data-address],[data-place],[data-advance],[data-repeat],[data-order],[data-back],[data-close],[data-sheet],[data-coupon],[data-copy],[data-restock],[data-export],[data-sync],[data-reset],[data-clear],[data-pay],[data-slot],[data-edit],[data-sheetqty],[data-cut],[data-mar],[data-dirkind],[data-place],[data-call],[data-scanrun],[data-scansample],[data-addrep],[data-invoice],[data-print],[data-dl],[data-newtab],[data-copyjson],[data-ask],[data-qr],[data-catalog],[data-health],[data-ostage]');
     if (!t) return;
 
     if (t.dataset.nav) { location.hash = '#/' + t.dataset.nav; return; }
