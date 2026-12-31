@@ -2849,7 +2849,8 @@ window.SIM_AUDIO = {
   /* ── حجوزات على السيرفر: طابور أوفلاين + مزامنة تلقائية ── */
   async function rsvSend(r) {
     try {
-      const res = await fetch(SRV + '/resv', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: 'marhaba', rsv: r }) });
+      const clean = Object.assign({}, r); delete clean.sync;
+      const res = await fetch(SRV + '/resv', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: 'marhaba', rsv: clean }) });
       let j = null; try { j = await res.json(); } catch (e) {}
       return { ok: res.ok, code: res.status, json: j };
     } catch (e) { return { ok: false, code: -1 }; }
@@ -3392,7 +3393,7 @@ window.SIM_AUDIO = {
 
   /* ── events ── */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-editfaq],[data-answer],[data-addres],[data-delres],[data-share],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
+    const t = e.target.closest('[data-nav],[data-call],[data-confirm],[data-print],[data-pdf],[data-wa],[data-wa2],[data-speak],[data-addfaq],[data-delfaq],[data-editfaq],[data-answer],[data-addres],[data-delres],[data-srvrsv],[data-share],[data-save],[data-reset],[data-theme],[data-toggle],[data-copyjson]');
     if (!t) return;
     const d = t.dataset;
     if (d.nav) { location.hash = '#/' + d.nav; return; }
