@@ -7280,6 +7280,7 @@
   });
 
   // src/main.tsx
+  var import_react8 = __toESM(require_react());
   var import_client = __toESM(require_client());
 
   // src/App.tsx
@@ -9609,7 +9610,39 @@
 
   // src/main.tsx
   var import_jsx_runtime8 = __toESM(require_jsx_runtime());
-  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)(App, {}));
+  var Boundary = class extends import_react8.default.Component {
+    state = { err: "" };
+    static getDerivedStateFromError(e) {
+      return { err: String(e && e.message || e || "\u062E\u0637\u0623 \u063A\u064A\u0631 \u0645\u0639\u0631\u0648\u0641") };
+    }
+    render() {
+      if (this.state.err) {
+        return /* @__PURE__ */ (0, import_jsx_runtime8.jsxs)("div", { style: { padding: 24, fontFamily: "system-ui", textAlign: "center", direction: "rtl" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("h2", { style: { margin: "0 0 8px" }, children: "\u062D\u0635\u0644 \u062E\u0637\u0623 \u0641\u0649 \u0627\u0644\u0639\u0631\u0636" }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: { color: "#666", fontSize: 13 }, children: this.state.err.slice(0, 180) }),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(
+            "button",
+            {
+              onClick: () => {
+                location.reload();
+              },
+              style: { padding: "12px 20px", minHeight: 44, borderRadius: 12, border: 0, background: "#0f7a63", color: "#fff", fontWeight: 800 },
+              children: "\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime8.jsx)("p", { style: { color: "#888", fontSize: 12, marginTop: 10 }, children: "\u0628\u064A\u0627\u0646\u0627\u062A\u0643 \u0645\u062D\u0641\u0648\u0638\u0629 \u0639\u0644\u0649 \u0627\u0644\u062C\u0647\u0627\u0632 \u2014 \u0645\u0641\u064A\u0634 \u062D\u0627\u062C\u0629 \u0627\u062A\u0645\u0633\u062D\u062A." })
+        ] });
+      }
+      return this.props.children;
+    }
+  };
+  window.addEventListener("error", function(e) {
+    const root = document.getElementById("root");
+    if (root && !root.innerText.trim()) {
+      root.innerHTML = '<div style="padding:24px;font-family:system-ui;text-align:center;direction:rtl"><h2>\u062D\u0635\u0644 \u062E\u0637\u0623</h2><p style="color:#666;font-size:13px">' + String(e && e.message || "").slice(0, 160) + '</p><button onclick="location.reload()" style="padding:12px 20px;min-height:44px;border-radius:12px;border:0;background:#0f7a63;color:#fff;font-weight:800">\u0625\u0639\u0627\u062F\u0629 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u0637\u0628\u064A\u0642</button></div>';
+    }
+  });
+  (0, import_client.createRoot)(document.getElementById("root")).render(/* @__PURE__ */ (0, import_jsx_runtime8.jsx)(Boundary, { children: /* @__PURE__ */ (0, import_jsx_runtime8.jsx)(App, {}) }));
 })();
 /*! Bundled license information:
 
