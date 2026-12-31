@@ -8862,20 +8862,57 @@
             open.status !== "returned" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: () => doReturn(open), children: "\u062A\u0633\u062C\u064A\u0644 \u0645\u0631\u062A\u062C\u0639 \u0643\u0627\u0645\u0644" }) : null
           ] }) : void 0,
           children: open ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)(import_jsx_runtime5.Fragment, { children: [
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "md-list", children: open.lines.map((l) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { children: [
-                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: l.name }),
-                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "md-muted", children: [
+            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt", children: [
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-brand", children: s.settings.receiptHeader || "\u0645\u062F\u0627\u0631" }),
+              s.settings.storeName ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-sub", children: s.settings.storeName }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-meta", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
+                  "\u0641\u0627\u062A\u0648\u0631\u0629 #",
+                  open.no
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
+                  dayLabel(open.at),
+                  " ",
+                  clock(open.at)
+                ] })
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-hr" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("ul", { className: "md-receipt-items", children: open.lines.map((l) => /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("li", { children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "md-receipt-name", children: l.name }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "md-receipt-qty", children: [
                   l.qty,
                   " \xD7 ",
                   money(l.price, cur)
-                ] })
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { className: "md-receipt-amt", children: money(l.price * l.qty, cur) })
+              ] }, l.pid)) }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-hr" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A" }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: money(open.total, cur) })
               ] }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: money(l.price * l.qty, cur) })
-            ] }, l.pid)) }),
-            /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row is-total", children: [
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0627\u0644\u0625\u062C\u0645\u0627\u0644\u064A" }),
-              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: money(open.total, cur) })
+              (s.settings.tax || 0) > 0 ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { children: [
+                  "\u0645\u0646\u0647\u0627 \u0636\u0631\u064A\u0628\u0629 ",
+                  s.settings.tax,
+                  "%"
+                ] }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: money(Math.round(open.total - open.total / (1 + (s.settings.tax || 0) / 100)), cur) })
+              ] }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0627\u0644\u062F\u0641\u0639" }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: open.method === "cash" ? "\u0646\u0642\u062F\u064A" : open.method === "card" ? "\u0628\u0637\u0627\u0642\u0629" : "\u0622\u062C\u0644" })
+              ] }),
+              open.method === "credit" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-row", children: [
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("span", { children: "\u0627\u0644\u0639\u0645\u064A\u0644" }),
+                /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("b", { children: (s.clients.find((c) => c.id === open.clientId) || { name: "\u0639\u0645\u064A\u0644" }).name })
+              ] }) : null,
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-hr" }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-receipt-foot", children: [
+                "\u0634\u0643\u0631\u064B\u0627 \u0644\u0632\u064A\u0627\u0631\u062A\u0643\u0645 \u2014 ",
+                s.settings.receiptHeader || "\u0645\u062F\u0627\u0631"
+              ] }),
+              /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-receipt-foot is-small", children: "ALMOHANDIS SYSTEMS" })
             ] }),
             open.status === "returned" ? /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note is-warn", children: "\u0627\u0644\u0641\u0627\u062A\u0648\u0631\u0629 \u062F\u064A \u0645\u0631\u062A\u062C\u0639\u0629 \u2014 \u0627\u0644\u0645\u062E\u0632\u0648\u0646 \u0631\u062C\u0639 \u0648\u0627\u0644\u062F\u0631\u062C \u0627\u062A\u062E\u0635\u0645." }) : null
           ] }) : null
