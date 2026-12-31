@@ -4274,11 +4274,11 @@ window.DATA.lights = [
       store: { name: (D.brand && D.brand.name) || 'المتجر' },
       brand: D.brand ? { name: D.brand.name, tagline: D.brand.tagline, phone: D.brand.phone } : {},
       hero: D.hero ? { title: D.hero.title, sub: D.hero.sub } : {},
-      content: state.content || {},
+      content: S.content || {},
       products: prods,
       categories: (D.categories || []).map(function (c) { return { id: c.id, name: c.name }; }),
       addresses: (D.addresses || []).map(function (a) { return { id: a.id, label: a.label, text: a.text }; }),
-      themeId: state.themeId, light: state.light,
+      themeId: S.themeId, light: S.light,
       savedAt: new Date().toISOString()
     } };
     return JSON.stringify(payload);
@@ -4295,7 +4295,9 @@ window.DATA.lights = [
   async function srvPush(pass) {
     const p = pass || srvPass();
     if (!p) return { ok: false, code: 0 };
-    const res = await srvPost(p, srvPayload());
+    let body;
+    try { body = srvPayload(); } catch (e) { return { ok: false, code: 'payload:' + ((e && e.message) || e) }; }
+    const res = await srvPost(p, body);
     if (res.code === 401) srvSetPass('');
     return res;
   }
@@ -4318,7 +4320,8 @@ window.DATA.lights = [
     const check = await srvPost(v, JSON.stringify({ app: SRV_APP, settings: { __verify: 1 } }));
     if (check.ok) {
       srvSetPass(v);
-      const push = await srvPost(v, srvPayload());
+      let push;
+      try { push = await srvPost(v, srvPayload()); } catch (e) { push = { ok: false, code: 'payload' }; }
       if (push.ok) A.toast('اتوصل ✓ والبيانات اتحفظت على السيرفر');
       else A.toast('اتوصل ✓ — بس حفظ البيانات رجع كود ' + push.code);
     } else if (check.code === 401) A.toast('كلمة السر غلط — جرّب تانى');
@@ -4338,10 +4341,10 @@ window.DATA.lights = [
       if (Array.isArray(s.products) && s.products.length) D.products = s.products;
       if (s.brand) Object.assign(D.brand, s.brand);
       if (s.hero) Object.assign(D.hero, s.hero);
-      if (s.content) state.content = s.content;
+      if (s.content) S.content = s.content;
       if (Array.isArray(s.addresses) && s.addresses.length) D.addresses = s.addresses;
-      if (s.themeId) state.themeId = s.themeId;
-      if (s.light) state.light = s.light;
+      if (s.themeId) S.themeId = s.themeId;
+      if (s.light) S.light = s.light;
       if (typeof render === 'function') render();
     } catch (e) {}
   }
