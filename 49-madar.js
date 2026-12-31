@@ -7447,7 +7447,10 @@
         shiftId: shift.id
       });
     };
-    const pick = (i, qty) => ({ pid: products[i].id, name: products[i].name, price: products[i].price, qty });
+    const pick = (i, qty) => {
+      const p = products.length ? products[i % products.length] : { id: "x", name: "\u0635\u0646\u0641", price: 0 };
+      return { pid: p.id, name: p.name, price: p.price, qty };
+    };
     mk(184, [pick(0, 1), pick(4, 2), pick(8, 3)], "cash");
     mk(171, [pick(1, 2), pick(9, 2)], "card");
     mk(158, [pick(2, 1), pick(5, 1), pick(10, 2)], "cash");
@@ -7716,7 +7719,7 @@
       set((st) => ({ ...st, staff: st.staff.map((u) => u.id === id ? { ...u, active: !u.active } : u) }));
     }, []);
     const setActivity = (0, import_react.useCallback)((a) => {
-      set(() => seed(a));
+      set(() => clean(seed(a)));
       toast("\u0627\u062A\u063A\u064A\u0651\u0631 \u0627\u0644\u0646\u0634\u0627\u0637 \u2014 \u0646\u0641\u0633 \u0627\u0644\u0646\u0638\u0627\u0645 \u0628\u0643\u062A\u0627\u0644\u0648\u062C " + ACTIVITIES.find((x) => x.id === a).label);
     }, [toast]);
     const patchSettings = (0, import_react.useCallback)((patch) => {
