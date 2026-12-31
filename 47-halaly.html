@@ -2951,7 +2951,7 @@ window.DATA.lights = [
 /* حلالي — منطق التطبيق (نسخة عرض تعمل من غير سيرفر) */
 (function () {
   const D = window.DATA;
-  const KEY = 'baqalty_v1';
+  const KEY = 'halaly_v1';
   const render = () => { if (window.BAQ && window.BAQ.render) window.BAQ.render(); };
 
   const state = {
@@ -4067,7 +4067,7 @@ window.DATA.lights = [
       a.download = 'baqalty-stock.csv'; a.click();
       A.toast('ملف المخزون اتنزل'); return;
     }
-    if (t.dataset.reset) { try { localStorage.removeItem('baqalty_v1'); } catch (e) {} location.hash = '#/home'; location.reload(); return; }
+    if (t.dataset.reset) { try { localStorage.removeItem('halaly_v1'); } catch (e) {} location.hash = '#/home'; location.reload(); return; }
     if (t.dataset.clear) { S.q = ''; S.cat = ''; render(); return; }
     if (t.dataset.slot) { S.slot = t.dataset.slot; A.save(); render(); A.toast(t.dataset.slot === 'now' ? 'التوصيل فورى' : t.dataset.slot === 'today' ? 'ميعاد النهاردة ٦–٨ م' : 'بكرة الصبح'); return; }
     if (t.dataset.pay) {
@@ -4538,6 +4538,10 @@ window.DATA.lights = [
 
   async function srvPull() {
     try {
+      // مانمسحش تعديلات المالك المحلية: السحب من السيرفر يشتغل بس أول مرة على الجهاز أو لو مالوش بيانات محفوظة
+      let hasLocal = false;
+      try { hasLocal = !!localStorage.getItem(KEY); } catch (e) {}
+      if (hasLocal) return;
       const r = await fetch(SRV + '/settings?app=' + SRV_APP);
       if (!r.ok) return;
       const j = await r.json();
@@ -4801,7 +4805,7 @@ window.DATA.lights = [
         if (navigator.clipboard) navigator.clipboard.writeText(txt).then(() => A.toast('اتنسخ'), () => A.toast('النسخ مش متاح هنا'));
         else A.toast('النسخ مش متاح هنا');
       }
-      else if (a === 'seed') { A.toast('العرض رجع لبياناته الأصلية'); try { localStorage.removeItem('baqalty_v1'); } catch (err) {} location.hash = '#/home'; }
+      else if (a === 'seed') { A.toast('العرض رجع لبياناته الأصلية'); try { localStorage.removeItem('halaly_v1'); } catch (err) {} location.hash = '#/home'; }
     });
   }
 

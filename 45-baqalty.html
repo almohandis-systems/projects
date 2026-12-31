@@ -4333,6 +4333,10 @@ window.DATA.lights = [
 
   async function srvPull() {
     try {
+      // مانمسحش تعديلات المالك المحلية: السحب من السيرفر يشتغل بس أول مرة على الجهاز أو لو مالوش بيانات محفوظة
+      let hasLocal = false;
+      try { hasLocal = !!localStorage.getItem(KEY); } catch (e) {}
+      if (hasLocal) return;
       const r = await fetch(SRV + '/settings?app=' + SRV_APP);
       if (!r.ok) return;
       const j = await r.json();
