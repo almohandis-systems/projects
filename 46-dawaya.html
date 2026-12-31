@@ -4363,6 +4363,8 @@ window.DATA.lights = [
   }
 
   async function srvPull() {
+    // مؤقتًا: السحب الآلى متوقف لحد ما نضبط شكل البيانات (كان بيعمل NaN فى التوصيل عند الزائر)
+    return;
     try {
       const r = await fetch(SRV + '/settings?app=' + SRV_APP);
       if (!r.ok) return;
