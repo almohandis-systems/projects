@@ -1,37 +1,35 @@
-const CACHE='47-halaly-v4';
+const CACHE='47-halaly-v5';
 const OWN='47-halaly-';
+const PAGE='./47-halaly.html';
 const PRECACHE=['./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];
 self.addEventListener('install',e=>{
-  e.waitUntil((async()=>{
-    try{const c=await caches.open(CACHE);await c.addAll(PRECACHE);}catch(err){}
-    await self.skipWaiting();
-  })());
+  e.waitUntil((async()=>{ try{const c=await caches.open(CACHE);await c.addAll(PRECACHE);}catch(err){} await self.skipWaiting(); })());
 });
 self.addEventListener('activate',e=>{
   e.waitUntil((async()=>{
-    try{
-      const ks=await caches.keys();
-      // نمسح نسخنا القديمة بس — كاش التطبيقات التانية على نفس الجهاز يفضل زى ما هو
-      await Promise.all(ks.filter(k=>k.indexOf(OWN)===0 && k!==CACHE).map(k=>caches.delete(k)));
-    }catch(err){}
+    try{ const ks=await caches.keys(); await Promise.all(ks.filter(k=>k.indexOf(OWN)===0 && k!==CACHE).map(k=>caches.delete(k))); }catch(err){}
     await self.clients.claim();
   })());
 });
 self.addEventListener('fetch',e=>{
   const req=e.request;
   if(req.method!=='GET')return;
+  const url=new URL(req.url);
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c)).catch(()=>{});return r;})
+    const path=url.pathname;
+    const mine = url.origin===location.origin && path.indexOf('/47-halaly.html')>=0;
+    e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{ if(mine){const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c)).catch(()=>{});} return r; })
       .catch(async()=>{
-        // ندور فى كل الكاشات (مش كاش التطبيق ده بس) عشان الريفريش أوفلاين يشتغل
-        const hit=await caches.match(req);
-        return hit || (await caches.match('47-halaly.html')) || Response.error();
+        const hit=await caches.match(req,{ignoreSearch:true});
+        if(hit) return hit;
+        if(mine){ const own=await caches.match(PAGE); if(own) return own; }
+        return new Response('<!doctype html><meta charset="utf-8"><div style="font-family:system-ui;padding:24px;text-align:center">مفيش نت — افتح التطبيق تانى لما النت يرجع</div>',{status:200,headers:{'content-type':'text/html; charset=utf-8'}});
       }));
     return;
   }
-  if(new URL(req.url).origin!==location.origin)return;
+  if(url.origin!==location.origin)return;
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(req); if(hit)return hit;
-    try{const r=await fetch(req); if(r&&r.ok)c.put(req,r.clone()); return r;}catch(err){return (await caches.match(req))||Response.error();}
+    try{const r=await fetch(req); if(r&&r.ok)c.put(req,r.clone()); return r;}catch(err){return (await caches.match(req,{ignoreSearch:true}))||Response.error();}
   }));
 });

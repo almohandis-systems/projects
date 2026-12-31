@@ -1,4 +1,4 @@
-const CACHE='49-madar-v2';
+const CACHE='49-madar-v3';
 let MANIFEST=null;
 self.addEventListener('message',e=>{
   const d=e.data||{};
@@ -22,12 +22,12 @@ self.addEventListener('fetch',e=>{
   }
   if(req.mode==='navigate'){
     e.respondWith(fetch(req,{cache:'no-store'}).then(r=>{const c=r.clone();caches.open(CACHE).then(x=>x.put(req,c)).catch(()=>{});return r;})
-      .catch(()=>caches.match(req).then(h=>h||Response.error())));
+      .catch(async()=>{const h=await caches.match(req,{ignoreSearch:true}); if(h) return h; return new Response('<!doctype html><meta charset="utf-8"><div style="font-family:system-ui;padding:24px;text-align:center">مفيش نت — افتح التطبيق تانى لما النت يرجع</div>',{status:200,headers:{'content-type':'text/html; charset=utf-8'}});}));
     return;
   }
   if(new URL(req.url).origin!==location.origin)return;
   e.respondWith(caches.open(CACHE).then(async c=>{
     const hit=await c.match(req); if(hit)return hit;
-    try{const r=await fetch(req); if(r&&r.ok)c.put(req,r.clone()); return r;}catch(err){return hit||Response.error();}
+    try{const r=await fetch(req); if(r&&r.ok)c.put(req,r.clone()); return r;}catch(err){return (await caches.match(req,{ignoreSearch:true}))||Response.error();}
   }));
 });
