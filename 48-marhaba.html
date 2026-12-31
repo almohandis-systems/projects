@@ -3698,6 +3698,12 @@ window.SALMA_CFG = { app: 'marhaba', name: 'مرحبا' };
       if (!m) return;
       var o = JSON.parse(m[0]);
       if (!o || (!o.name && !o.phone && !o.need)) return;
+      var bad = ['سلمى', 'المهندس', 'شركة', 'المتجر', 'salma', 'ahmed'];
+      var nm2 = String(o.name || '').trim();
+      if (nm2 && bad.indexOf(nm2.toLowerCase()) > -1) delete o.name;
+      if (quick.name) o.name = quick.name;      // الاسم اللى العميل قاله بنفسه أدق
+      if (quick.phone) o.phone = quick.phone;
+      if (!o.name && !o.phone && !o.need) return;
       await fetch(SRV + '/lead', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ app: APP, lead: o }) });
     } catch (e) {}
   }

@@ -1,4 +1,4 @@
-const CACHE='45-baqalty-v15';
+const CACHE='45-baqalty-v16';
 const OWN='45-baqalty-';
 const PAGE='./45-baqalty.html';
 const PRECACHE=['./45-baqalty.html','./45-baqalty-manifest.json','./45-baqalty-icon-192.png','./45-baqalty-icon-512.png'];
