@@ -2792,7 +2792,7 @@ window.__IMG = {"d01":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA
 /* ==== data.js ==== */
 // بيانات تجريبية — دوايا (نسخة عرض). كل الأصناف والأسعار وهمية للعرض.
 window.DATA = {
-  brand: { name: 'دوايا', tagline: 'دواك لحد باب البيت', phone: '201000000000', hello: 'مساء الخير، رامى 👋', notice: 'توصيل مجانى للطلبات فوق ٤٠٠ ج.م — والصيدلى متاح للاستشارة' },
+  brand: { name: 'دوايا', tagline: 'دواك لحد باب البيت', phone: '96565704145', hello: 'مساء الخير، رامى 👋', notice: 'توصيل مجانى للطلبات فوق ٤٠٠ ج.م — والصيدلى متاح للاستشارة' },
   addresses: [
     { id: 'maadi', label: 'المعادى، القاهرة', detail: 'شارع 9، عمارة 12، الدور 3', fee: 25, eta: 45 },
     { id: 'nasr', label: 'مدينة نصر، القاهرة', detail: 'عباس العقاد، برج النور', fee: 35, eta: 60 },
@@ -3561,6 +3561,11 @@ window.DATA.lights = [
         '<div class="small">لسه مفيش أصناف فى المفضلة — دوس على القلب فى أى منتج.</div>') +
       '<div class="divider"></div>' +
       '<div class="stack"><button class="btn ghost" data-nav="orders">طلباتى السابقة</button>' +
+      '<div class="lbl">تواصل معنا</div>' +
+      '<div class="row" style="gap:8px;flex-wrap:wrap">' +
+      '<a class="btn lime" style="text-decoration:none;flex:1" target="_blank" rel="noopener" href="https://wa.me/' + String(D.brand.phone || '96565704145').replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent('مرحباً، محتاج مساعدة في ' + D.brand.name) + '">واتساب</a>' +
+      '<a class="btn ghost" style="text-decoration:none;flex:1" href="tel:+201013376681">اتصال</a>' +
+      '<a class="btn ghost" style="text-decoration:none;flex:1" href="mailto:almohandissystems@gmail.com">إيميل</a></div>' +
       '<button class="btn ghost" data-share="1">شارك التطبيق</button>' +
       '<button class="btn ghost" data-nav="data">بياناتك (JSON حى)</button>' +
       '<button class="btn ghost" data-nav="track">صفحة تتبع عامة</button>' +
@@ -4923,6 +4928,7 @@ window.DATA.lights = [
   function storeTab() {
     return '<div class="ctl-card"><h3>نصوص المتجر</h3><div class="hint">أى كلمة هنا بتظهر فوراً فى الشاشة الرئيسية.</div>' +
       '<div class="lbl">اسم المتجر</div><input class="field" data-text="brand.name" value="' + esc(D.brand.name) + '">' +
+      '<div class="lbl" style="margin-top:10px">رقم واتساب المتجر (كل الطلبات بتروح عليه)</div><input class="field" inputmode="tel" data-text="brand.phone" value="' + esc(D.brand.phone || '96565704145') + '" placeholder="96565704145">' +
       '<div class="lbl" style="margin-top:10px">سطر الترحيب</div><input class="field" data-text="brand.hello" value="' + esc(D.brand.hello || 'صباح الخير، رامى 👋') + '">' +
       '<div class="lbl" style="margin-top:10px">عنوان البانر</div><input class="field" data-text="hero.title" value="' + esc(D.hero.title) + '">' +
       '<div class="lbl" style="margin-top:10px">وصف البانر</div><textarea class="field" data-text="hero.sub">' + esc(D.hero.sub) + '</textarea>' +

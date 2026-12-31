@@ -2529,7 +2529,7 @@ window.SIM_AUDIO = {
   }
 
   const D = {
-    brand: { name: 'مرحبا', tagline: 'موظفة استقبال صوتية للمطاعم', phone: '201000000000' },
+    brand: { name: 'مرحبا', tagline: 'موظفة استقبال صوتية للمطاعم', phone: '96565704145' },
     client: { name: 'مطعم الشرق', branch: 'المعادى، القاهرة', hours: '١٢ ظهراً — ٢ بعد منتصف الليل', plan: 'باقة ٤٥٠ ج.م/شهر' },
     kpi: [
       { lbl: 'مكالمات النهاردة', v: 24, d: '+٦ عن أمس', bad: false },
@@ -2960,6 +2960,15 @@ window.SIM_AUDIO = {
           '<div class="between" style="padding:4px 0"><span>التعرف على الكلام</span><span class="tag ok">٩٨٪ دقة</span></div>' +
           '<div class="between" style="padding:4px 0"><span>واتساب</span><span class="tag ok">متصل</span></div>' +
           '<div class="between" style="padding:4px 0"><span>آخر نسخة</span><span class="tag">اليوم ٣:٣٠ م</span></div></div></div></div>' +
+      '<div class="card" style="margin-top:12px"><h3>تواصل معنا</h3>' +
+        '<div class="hint">زرار واحد يفتح واتساب المطعم، وكمان تليفون وإيميل للدعم.</div>' +
+        '<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap">' +
+        '<a class="btn teal" style="text-decoration:none;flex:1" target="_blank" rel="noopener" href="https://wa.me/' + String((state.settings && state.settings.phone) || (D.brand && D.brand.phone) || '96565704145').replace(/[^0-9]/g, '') + '">واتساب</a>' +
+        '<a class="btn ghost" style="text-decoration:none;flex:1" href="tel:+201013376681">اتصال</a>' +
+        '<a class="btn ghost" style="text-decoration:none;flex:1" href="mailto:almohandissystems@gmail.com">إيميل</a></div>' +
+        '<label class="lbl" style="margin-top:10px">رقم واتساب المطعم (الحجوزات والتأكيد)</label>' +
+        '<input class="field" id="setPhone" inputmode="tel" value="' + esc(String((state.settings && state.settings.phone) || (D.brand && D.brand.phone) || '96565704145')) + '">' +
+        '</div>' +
       '<div class="card" style="margin-top:12px"><h3>حجوزات واردة من السيرفر</h3>' +
         '<div class="hint">الحجوزات اللى بتوصل من أى جهاز — من الموقع أو من مكالمة. بتتزامن لوحدها لما النت يرجع.</div>' +
         '<div class="row" style="gap:8px;margin:8px 0"><button class="btn teal sm" data-srvrsv="1">جلب الحجوزات</button><span class="note" id="srvRsvHint">—</span></div>' +
@@ -3460,6 +3469,8 @@ window.SIM_AUDIO = {
       toast('الحجز اتضاف'); location.hash = '#/confirm/' + id; return;
     }
     if ('save' in d) {
+      const ph = $('#setPhone');
+      if (ph && ph.value.trim()) state.settings.phone = ph.value.trim().replace(/[^0-9+]/g, '');
       state.settings.client = $('#setClient').value.trim() || state.settings.client;
       state.settings.branch = $('#setBranch').value.trim() || state.settings.branch;
       state.settings.hours = $('#setHours').value.trim() || state.settings.hours;

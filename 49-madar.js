@@ -9277,6 +9277,33 @@
         ] })
       ] }),
       /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("header", { className: "md-card-head", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u062A\u0648\u0627\u0635\u0644 \u0645\u0639\u0646\u0627" }) }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("p", { className: "md-note", children: "\u0648\u0627\u062A\u0633\u0627\u0628 \u0627\u0644\u0645\u0637\u0639\u0645 \u0623\u0648 \u0627\u0644\u0645\u062A\u062C\u0631\u060C \u0648\u0643\u0645\u0627\u0646 \u062A\u0644\u064A\u0641\u0648\u0646 \u0648\u0625\u064A\u0645\u064A\u0644 \u0644\u0644\u062F\u0639\u0645." }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+            "a",
+            {
+              className: "md-btn",
+              style: { textDecoration: "none", flex: 1, background: "#0f5c46", color: "#fff" },
+              target: "_blank",
+              rel: "noopener",
+              href: "https://wa.me/" + String(s.settings.phone || "96565704145").replace(/[^0-9]/g, ""),
+              children: "\u0648\u0627\u062A\u0633\u0627\u0628"
+            }
+          ),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("a", { className: "md-btn", style: { textDecoration: "none", flex: 1 }, href: "tel:+201013376681", children: "\u0627\u062A\u0635\u0627\u0644" }),
+          /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("a", { className: "md-btn", style: { textDecoration: "none", flex: 1 }, href: "mailto:almohandissystems@gmail.com", children: "\u0625\u064A\u0645\u064A\u0644" })
+        ] }),
+        /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("div", { className: "md-formrow", style: { marginTop: 10 }, children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Field, { label: "\u0631\u0642\u0645 \u0648\u0627\u062A\u0633\u0627\u0628 \u0627\u0644\u0645\u062A\u062C\u0631", children: /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(
+          Input,
+          {
+            inputMode: "tel",
+            defaultValue: s.settings.phone || "96565704145",
+            onBlur: (e) => patchSettings({ phone: e.target.value.replace(/[^0-9+]/g, "") })
+          }
+        ) }) })
+      ] }),
+      /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("section", { className: "md-card", children: [
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("header", { className: "md-card-head", children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)("h3", { children: "\u0645\u0632\u0627\u0645\u0646\u0629 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631" }),
           /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("span", { className: "md-muted", children: [
