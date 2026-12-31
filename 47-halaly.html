@@ -5498,11 +5498,12 @@ window.SALMA_CFG = { app: 'halaly', name: 'حلالي' };
     } catch (e) { return { name: CFG.name || 'المتجر' }; }
   }
   var PRESETS = {
-    salma:   { label: 'سلمى',       pitch: 1.05, rate: 1.0,  prefer: 'female' },
-    bnt:     { label: 'بنت تانية',  pitch: 1.25, rate: 1.02, prefer: 'female' },
-    ragel:   { label: 'راجل',       pitch: 0.85, rate: 0.98, prefer: 'male' },
-    ragel2:  { label: 'راجل أعمق',  pitch: 0.65, rate: 0.95, prefer: 'male' }
+    salma:  { label: 'سلمى',        rate: 1.0,  pitch: 1.05 },
+    bnt:    { label: 'بنت تانية',   rate: 1.08, pitch: 1.25 },
+    ragel:  { label: 'راجل',        rate: 0.92, pitch: 0.85 },
+    ragel2: { label: 'راجل أعمق',   rate: 0.82, pitch: 0.7 }
   };
+  var audioQueue = [];
   var preset = 'salma';
   try { preset = localStorage.getItem('salma.preset') || 'salma'; } catch (e) {}
 
@@ -5516,12 +5517,30 @@ window.SALMA_CFG = { app: 'halaly', name: 'حلالي' };
     return vs.filter(function (v) { return /ar[-_]EG/i.test(v.lang); })[0] ||
            vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
   }
-  function speak(text, which) {
+  function playMp3Chunks(chunks, rate) {
+    var i = 0;
+    function next() {
+      if (i >= chunks.length) return;
+      var bin = atob(chunks[i++]);
+      var arr = new Uint8Array(bin.length);
+      for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+      var url = URL.createObjectURL(new Blob([arr], { type: 'audio/mpeg' }));
+      var a = new Audio(url);
+      a.setAttribute('playsinline', '');
+      try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
+      a.playbackRate = rate || 1;
+      a.onended = function () { try { URL.revokeObjectURL(url); } catch (e) {} next(); };
+      a.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} next(); };
+      window.__slmAudio = a;
+      a.play().catch(function () {});
+    }
+    next();
+  }
+  function speakDevice(text, pr) {
     try {
       if (!('speechSynthesis' in window)) return false;
-      var pr = PRESETS[which || preset] || PRESETS.salma;
       var v = pickVoiceAr();
-      if (!v) return false;                     // مفيش صوت عربى → بلاش نتكلم بصوت غلط
+      if (!v) return false;
       var u = new SpeechSynthesisUtterance(String(text || '').slice(0, 400));
       u.voice = v; u.lang = v.lang; u.rate = pr.rate; u.pitch = pr.pitch;
       speechSynthesis.cancel();
@@ -5529,9 +5548,27 @@ window.SALMA_CFG = { app: 'halaly', name: 'حلالي' };
       return true;
     } catch (e) { return false; }
   }
+  function speak(text, which) {
+    var pr = PRESETS[which || preset] || PRESETS.salma;
+    var body = String(text || '').slice(0, 500);
+    if (!body) return true;
+    try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+    try {
+      if (window.__slmAudio) { try { window.__slmAudio.pause(); } catch (e) {} }
+    } catch (e) {}
+    // صوت حقيقى من السيرفر (نفس فكرة TTS) — بيشتغل على أى موبايل
+    fetch(SRV + '/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: body, lang: 'ar' }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (j && j.chunks && j.chunks.length) playMp3Chunks(j.chunks, pr.rate);
+        else speakDevice(body, pr);
+      })
+      .catch(function () { speakDevice(body, pr); });
+    return true;
+  }
   function sampleFor(which) {
     var pr = PRESETS[which] || PRESETS.salma;
-    return 'أهلاً بيك، أنا سلمى من شركة المهندس سيستمز. تحت أمرك، اسألنى عن أى حاجة.';
+    return 'أهلاً بيك، أنا سلمى من شركة المهندس سيستمز.';
   }
   function bubble(who, text) {
     var b = el('div', 'slm-b ' + (who === 'me' ? 'is-me' : 'is-bot'), text);
