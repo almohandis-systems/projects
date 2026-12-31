@@ -1,4 +1,4 @@
-const CACHE='47-halaly-v23';
+const CACHE='47-halaly-v24';
 const OWN='47-halaly-';
 const PAGE='./47-halaly.html';
 const PRECACHE=['./47-halaly.html','./47-halaly-manifest.json','./47-halaly-icon-192.png','./47-halaly-icon-512.png'];

@@ -5517,24 +5517,44 @@ window.SALMA_CFG = { app: 'halaly', name: 'حلالي' };
     return vs.filter(function (v) { return /ar[-_]EG/i.test(v.lang); })[0] ||
            vs.filter(function (v) { return /^ar/i.test(v.lang); })[0] || null;
   }
+  var actx = null, playing = 0;
+  function ensureCtx() {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function b64ToBuf(b64) {
+    var bin = atob(b64);
+    var arr = new Uint8Array(bin.length);
+    for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    return arr.buffer;
+  }
+  // بيشتغل بـWebAudio: الصوت بيبدأ من نفس لمست الزرار (مش بيتقفل بسبب المتصفح)
   function playMp3Chunks(chunks, rate) {
+    var ctx = ensureCtx();
+    if (!ctx) return false;
+    var when = ctx.currentTime + 0.05;
     var i = 0;
-    function next() {
+    (function step() {
       if (i >= chunks.length) return;
-      var bin = atob(chunks[i++]);
-      var arr = new Uint8Array(bin.length);
-      for (var k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
-      var url = URL.createObjectURL(new Blob([arr], { type: 'audio/mpeg' }));
-      var a = new Audio(url);
-      a.setAttribute('playsinline', '');
-      try { a.preservesPitch = false; a.mozPreservesPitch = false; a.webkitPreservesPitch = false; } catch (e) {}
-      a.playbackRate = rate || 1;
-      a.onended = function () { try { URL.revokeObjectURL(url); } catch (e) {} next(); };
-      a.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} next(); };
-      window.__slmAudio = a;
-      a.play().catch(function () {});
-    }
-    next();
+      var buf = b64ToBuf(chunks[i++]);
+      ctx.decodeAudioData(buf, function (decoded) {
+        var src = ctx.createBufferSource();
+        src.buffer = decoded;
+        try { src.preservesPitch = false; } catch (e) {}
+        src.playbackRate.value = rate || 1;
+        src.connect(ctx.destination);
+        src.start(Math.max(when, ctx.currentTime + 0.02));
+        when = Math.max(when, ctx.currentTime + 0.02) + decoded.duration / (rate || 1);
+        playing++;
+        window.__slmPlaying = playing;
+        src.onended = function () { playing = Math.max(0, playing - 1); };
+        step();
+      }, function () { step(); });
+    })();
+    return true;
   }
   function speakDevice(text, pr) {
     try {
@@ -5553,9 +5573,7 @@ window.SALMA_CFG = { app: 'halaly', name: 'حلالي' };
     var body = String(text || '').slice(0, 500);
     if (!body) return true;
     try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
-    try {
-      if (window.__slmAudio) { try { window.__slmAudio.pause(); } catch (e) {} }
-    } catch (e) {}
+    ensureCtx();   // بنفتح محرك الصوت جوه نفس اللمسة
     // صوت حقيقى من السيرفر (نفس فكرة TTS) — بيشتغل على أى موبايل
     fetch(SRV + '/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: body, lang: 'ar' }) })
       .then(function (r) { return r.json(); })
