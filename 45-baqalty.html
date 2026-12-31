@@ -3238,13 +3238,24 @@ window.DATA.lights = [
     if (navigator.share) {
       try { navigator.share({ title: title, text: text, url: url }).catch(function () {}); return; } catch (e) {}
     }
-    const done = function () { try { toast('اللينك اتنسخ — ابعته لأى حد'); } catch (e) {} };
-    const fail = function () { try { toast(url); } catch (e) {} };
+    const say = function (m) { try { toast(m); } catch (e) {} };
+    let copied = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done, fail);
-      } else { fail(); }
-    } catch (e) { fail(); }
+        navigator.clipboard.writeText(url).then(function () {}, function () {});
+        copied = true;
+      }
+    } catch (e) { copied = false; }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = url; ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        copied = !!(document.execCommand && document.execCommand('copy'));
+        document.body.removeChild(ta);
+      } catch (e) { copied = false; }
+    }
+    say(copied ? 'اللينك اتنسخ — ابعته لأى حد' : url);
   }
   window.shareApp = shareApp;
   function logQuestion(q, hits) {
