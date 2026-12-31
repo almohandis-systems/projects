@@ -4724,7 +4724,7 @@ window.DATA.lights = [
       ((S.imgs[p.id] || '').indexOf('blob:') === 0
         ? '<video src="' + S.imgs[p.id] + '" controls playsinline style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;margin-bottom:10px;background:#000"></video>'
         : '<img src="' + A.img(p.id) + '" alt="" style="width:100%;aspect-ratio:16/10;object-fit:cover;border-radius:16px;margin-bottom:10px">') +
-      '<label class="upload" style="display:block;margin-bottom:6px"><input type="file" accept="image/*,video/*" data-upload="' + p.id + '">ارفع صورة أو فيديو من جهازك</label>' +
+      '<label class="upload" style="display:block;margin-bottom:6px"><input type="file" accept="image/*" data-upload="' + p.id + '">ارفع صورة أو فيديو من جهازك</label>' +
       '<div class="tiny" id="prodPreview" style="margin-bottom:8px">' + esc(p.name) + ' — ' + A.money(p.price) + '</div>' +
       '<div class="lbl">الاسم</div><input class="field" data-prod="' + p.id + '" data-f="name" value="' + esc(p.name) + '">' +
       '<div class="ctl-grid" style="margin-top:10px"><div><div class="lbl">السعر</div><input class="field" type="number" data-prod="' + p.id + '" data-f="price" value="' + p.price + '"></div>' +
@@ -4801,11 +4801,8 @@ window.DATA.lights = [
         const id = t.dataset.upload;
         const isVideo = /^video\//.test(f.type);
         if (isVideo) {
-          if (f.size > 12 * 1024 * 1024) { A.toast('الفيديو أكبر من ١٢ ميجا — استخدم فيديو أقصر'); return; }
-          const url = URL.createObjectURL(f);
-          S.imgs[id] = url; window.__VIDEO_TMP = window.__VIDEO_TMP || {}; window.__VIDEO_TMP[id] = url;
-          A.toast('الفيديو ظاهر دلوقتى فى المتجر — التخزين الدائم للفيديو محتاج السيرفر (لسه مش متوصل)');
-          refresh(); return;
+          A.toast('الفيديو مش مدعوم دلوقتى — ارفع صورة (JPG/PNG)');
+          return;
         }
         const r = new FileReader();
         r.onload = () => {

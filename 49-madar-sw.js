@@ -1,4 +1,4 @@
-const CACHE='49-madar-v1';
+const CACHE='49-madar-v2';
 let MANIFEST=null;
 self.addEventListener('message',e=>{
   const d=e.data||{};
@@ -6,7 +6,7 @@ self.addEventListener('message',e=>{
     caches.open(CACHE).then(c=>c.put(new Request('__dyn-manifest'),new Response(JSON.stringify(d.json),{headers:{'content-type':'application/manifest+json'}}))).catch(()=>{});
   }
 });
-self.addEventListener('install',e=>{self.skipWaiting()});
+self.addEventListener('install',e=>{e.waitUntil((async()=>{try{const c=await caches.open(CACHE);await c.addAll(['./49-madar.html','./49-madar.js','./49-madar.css','./49-madar.woff2','./49-madar-manifest.json']);}catch(err){}await self.skipWaiting();})())});
 self.addEventListener('activate',e=>{e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',e=>{
   const req=e.request;
