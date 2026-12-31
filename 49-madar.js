@@ -9148,7 +9148,7 @@
     ] });
   }
   function SettingsScreen() {
-    const { s, patchSettings, setActivity, resetDemo, startFresh, exportData, importData } = useApp();
+    const { s, patchSettings, setActivity, resetDemo, startFresh, exportData, importData, toast } = useApp();
     const cur = s.settings.currency;
     const [storeNm, setStoreNm] = (0, import_react5.useState)(s.settings.storeName || s.settings.receiptHeader || "\u0645\u062F\u0627\u0631");
     const [header, setHeader] = (0, import_react5.useState)(s.settings.receiptHeader);
@@ -9209,14 +9209,23 @@
         /* @__PURE__ */ (0, import_jsx_runtime5.jsxs)("div", { className: "md-row", style: { gap: 8, flexWrap: "wrap" }, children: [
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { onClick: () => {
             const url = location.origin + location.pathname;
+            const title = document.title;
+            const text = "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637";
             if (navigator.share) {
-              navigator.share({ title: document.title, text: "\u0645\u062F\u0627\u0631 \u2014 \u0643\u0627\u0634\u064A\u0631 \u0648\u0625\u062F\u0627\u0631\u0629 \u0644\u0643\u0644 \u0646\u0634\u0627\u0637", url }).catch(() => void 0);
-              return;
+              try {
+                navigator.share({ title, text, url }).catch(() => void 0);
+                return;
+              } catch (e) {
+              }
             }
             try {
-              navigator.clipboard.writeText(url);
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => toast("\u0627\u0644\u0644\u064A\u0646\u0643 \u0627\u062A\u0646\u0633\u062E \u2014 \u0627\u0628\u0639\u062A\u0647 \u0644\u0623\u0649 \u062D\u062F"), () => toast(url, "warn"));
+                return;
+              }
             } catch (e) {
             }
+            toast(url, "warn");
           }, children: "\u0634\u0627\u0631\u0643 \u0627\u0644\u062A\u0637\u0628\u064A\u0642" }),
           /* @__PURE__ */ (0, import_jsx_runtime5.jsx)(Btn, { variant: "danger", onClick: () => {
             if (window.confirm("\u0645\u062A\u0623\u0643\u062F\u061F \u0643\u0644 \u0627\u0644\u0641\u0648\u0627\u062A\u064A\u0631 \u0648\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0644\u0639\u0645\u0644\u0627\u0621 \u0647\u062A\u062A\u0645\u0633\u062D \u0646\u0647\u0627\u0626\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u062F\u0647.")) startFresh();

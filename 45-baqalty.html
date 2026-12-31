@@ -3236,13 +3236,17 @@ window.DATA.lights = [
     const title = document.title;
     const text = ((D.brand && D.brand.name) || '') + ' — ' + title;
     if (navigator.share) {
-      navigator.share({ title: title, text: text, url: url }).catch(function () {});
-      return;
+      try { navigator.share({ title: title, text: text, url: url }).catch(function () {}); return; } catch (e) {}
     }
+    const done = function () { try { toast('اللينك اتنسخ — ابعته لأى حد'); } catch (e) {} };
+    const fail = function () { try { toast(url); } catch (e) {} };
     try {
-      navigator.clipboard.writeText(url).then(function () { A.toast('اللينك اتنسخ — ابعته لأى حد'); }, function () { A.toast(url); });
-    } catch (e) { A.toast(url); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, fail);
+      } else { fail(); }
+    } catch (e) { fail(); }
   }
+  window.shareApp = shareApp;
   function logQuestion(q, hits) {
     const text = String(q || '').trim();
     if (text.length < 2) return;
